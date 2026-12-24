@@ -1,273 +1,230 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Puentes Rápidos Multimarca</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ Puntos de puenteo por marca y modelo</title>
   <style>
-    body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:16px;}
-    .app{max-width:860px;margin:0 auto;}
-    h1{font-size:1.2rem;margin:0 0 12px;color:#38bdf8;}
-    .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
-    @media(max-width:600px){.fila{grid-template-columns:1fr;}}
-    input,select,button{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:1rem;box-sizing:border-box;}
-    button{cursor:pointer;background:#0284c7;border-color:#0284c7;font-weight:600;}
-    .info{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin:10px 0;}
-    table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;}
-    th,td{padding:10px;border-bottom:1px solid #334155;text-align:left;font-size:.92rem;}
-    th{background:#020617;color:#94a3b8;font-size:.78rem;text-transform:uppercase;}
-    .par{font-family:ui-monospace,Menlo,monospace;color:#fde68a;white-space:nowrap;}
-    .aviso{margin-top:12px;font-size:.82rem;color:#fcd34d;}
-    .msg{font-size:.85rem;color:#4ade80;min-height:1.2em;margin-top:6px;}
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    select, input, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    button {
+      cursor: pointer;
+      background: #0284c7;
+      border-color: #0ea5e9;
+      font-weight: 600;
+    }
+    button:hover { background: #0369a1; }
+    .meta {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--card-2);
+      color: var(--accent);
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: none; }
+    .warn {
+      margin-top: 16px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16a34a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <h1>⚡ Puntos de puenteo por marca y modelo</h1>
+  <div class="container">
+    <header>
+      <h1>⚡ Puntos de puenteo por marca y modelo</h1>
+      <button id="copyBtn" type="button">📋 Copiar puentes</button>
+    </header>
 
-    <input id="buscar" type="search" placeholder="Filtrar por marca, modelo, borna o fallo..." oninput="pintarMarcas()">
-
-    <div class="fila" style="margin-top:10px;">
-      <select id="marca" onchange="pintarModelos()"></select>
-      <select id="modelo" onchange="pintarTabla()"></select>
+    <div class="controls">
+      <select id="brandSelect" aria-label="Marca"></select>
+      <select id="modelSelect" aria-label="Modelo"></select>
+      <input id="searchInput" type="search" placeholder="Filtrar elemento o borna..." />
     </div>
 
-    <div class="info">
-      <div id="meta"></div>
-      <div id="nota" style="margin-top:6px;color:#cbd5e1;"></div>
-      <div style="margin-top:10px;max-width:240px;">
-        <button type="button" onclick="copiarChuleta()">📋 Copiar puentes</button>
-      </div>
-      <div id="copiado" class="msg"></div>
+    <div id="modelNote" class="meta"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ELEMENTO</th>
+            <th>PUENTEAR</th>
+            <th>TENSIÓN</th>
+            <th>QUÉ HACE</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Elemento</th>
-          <th>Puentear</th>
-          <th>Tensión</th>
-          <th>Qué hace</th>
-        </tr>
-      </thead>
-      <tbody id="cuerpo"></tbody>
-    </table>
-
-    <p class="aviso">⚠️ Comprueba tensión antes de puentear, respeta desconexiones de placa (p. ej. X160.1-2 en CMC4+) y retira todos los puentes al terminar.</p>
+    <div class="warn">
+      ⚠️ Comprueba tensión antes de puentear, respeta desconexiones de placa (p. ej. X160.1-2 en CMC4+) y retira todos los puentes al terminar.
+    </div>
   </div>
 
+  <div id="toast" class="toast">Puentes copiados al portapapeles</div>
+
   <script>
-    const FICHAS = [
-      {
-        marca: "Otis", modelo: "LCB II / MCS 220", fuente: "MULTIMARCAS p.28",
-        nota: "DW = exteriores cerradas, DFC = cabina cerrada, ES apagado = serie OK.",
-        puentes: [
-          ["Stop techo (TES)", "2C1 ↔ 2C3", "110 VAC", "Anula stop de techo"],
-          ["Cuñas / FC (SOS, UDLS)", "2C3 ↔ 2C2", "110 VAC", "Descarta acuñamiento/FC"],
-          ["Limitador (OS)", "3M1 ↔ 3M3", "110 VAC", "Comprueba contacto limitador"],
-          ["Foso (GTC, PES)", "2H2 ↔ 2H4", "110 VAC", "Descarta stop de foso"],
-          ["Presencia ext. (ADS)", "2H4 ↔ 2H3", "110 VAC", "Aísla presencia de rellano"],
-          ["Cerrojos ext. (DS)", "2H3 ↔ 2H1", "110 VAC", "Aísla enclavamientos"],
-          ["Puerta cabina (GS)", "2C4 ↔ 2C5", "110 VAC", "Aísla contacto de cabina"]
-        ]
-      },
-      {
-        marca: "Otis", modelo: "Gen2 Comfort", fuente: "MULTIMARCAS p.30",
-        nota: "LEDs clave: VLC, DW, DFC y DZ.",
-        puentes: [
-          ["TES / TCI 1", "P102C1 ↔ 102C3", "110 VAC", "Stop techo / revisión"],
-          ["SOS / UDLS", "P102C3 ↔ 102C2", "110 VAC", "Cuñas y final de carrera"],
-          ["Puerta cabina (GS)", "P102C4 ↔ 102C5", "110 VAC", "Aísla contacto de cabina"]
-        ]
-      },
-      {
-        marca: "Thyssen", modelo: "CMC 4", fuente: "MULTIMARCAS p.39",
-        nota: "Sigue el orden A → B → C por conectores CN.",
-        puentes: [
-          ["Stop máquina", "CN33.1 ↔ CN33.2", "230 VAC", "Descarta paro de máquina"],
-          ["Amortiguadores", "CN26.2 ↔ CN26.3", "230 VAC", "Cabina y contrapeso"],
-          ["Limitadores", "CN27.1 ↔ CN27.2", "230 VAC", "Serie de limitadores"],
-          ["FC / Cuñas / Faldón", "CN31.6 ↔ CN31.5", "230 VAC", "Prueba controlada"],
-          ["Presencia frontal", "CN32.2 ↔ CN32.1", "230 VAC", "Aísla presencia frontal"],
-          ["Presencia trasera", "CN36.2 ↔ CN36.1", "230 VAC", "Aísla presencia trasera"],
-          ["Enclav. frontal", "CN25.3 ↔ CN25.2", "230 VAC", "Aísla cerrojos frontales"],
-          ["Enclav. trasero", "CN37.3 ↔ CN37.2", "230 VAC", "Aísla cerrojos traseros"]
-        ]
-      },
-      {
-        marca: "Thyssen", modelo: "CMC 4+", fuente: "MULTIMARCAS p.40",
-        nota: "Desconecta X160.1-2 antes de puentear las series marcadas.",
-        puentes: [
-          ["Stop y aflojacables", "X152.2 ↔ X152.1", "230 VAC", "Comprueba serie máquina"],
-          ["Limitadores", "X137.3 ↔ X137.2", "230 VAC", "Cabina y contrapeso"],
-          ["FC, cuñas, faldón", "X155.3 ↔ X155.4", "230 VAC", "Serie hueco/cabina"],
-          ["Puertas cabina", "X144.1 ↔ X144.2", "230 VAC", "Frontal y trasera"]
-        ]
-      },
-      {
-        marca: "Orona", modelo: "Arca I", fuente: "MULTIMARCAS p.45",
-        nota: "Revisa conectores JC3, JM4 y JC2.",
-        puentes: [
-          ["Polea, foso, FC", "JC3.1 ↔ JC3.4", "110 VAC", "Serie base hueco"],
-          ["Limitador", "JM4.1 ↔ JM4.2", "110 VAC", "Contacto limitador"],
-          ["FC cabina", "JC2.3 ↔ JC2.4", "110 VAC", "Final de cabina"],
-          ["Presencia ext.", "JC3.5 ↔ JC3.6", "110 VAC", "Hojas de rellano"],
-          ["Puertas cabina", "JC2.1 ↔ JC2.2", "110 VAC", "Contacto cabina"],
-          ["Cerrojos ext.", "JC3.7 ↔ JC3.8", "110 VAC", "Enclavamientos"]
-        ]
-      },
-      {
-        marca: "Orona", modelo: "UP 900", fuente: "MULTIMARCAS p.47",
-        nota: "Cadena correlativa del 22 al 36.",
-        puentes: [
-          ["Polea tensora (PT)", "22 ↔ 28", "115 VAC", "Tensión limitador"],
-          ["FC sup/inf", "28 ↔ 29", "115 VAC", "Finales de hueco"],
-          ["Limitador (LV)", "29 ↔ 29A", "115 VAC", "Disparo limitador"],
-          ["Cuñas (PC)", "29A ↔ 29B", "115 VAC", "Contacto cuñas"],
-          ["Aflojacables (AC)", "30B ↔ 30C", "115 VAC", "Cables flojos"],
-          ["Stop techo (ALT)", "30C ↔ 32", "115 VAC", "Paro techo"],
-          ["Presencia", "32 ↔ 35", "115 VAC", "Puertas rellano"],
-          ["Puerta cabina (CC)", "35 ↔ 35B", "115 VAC", "Contacto cabina"],
-          ["Cerrojos", "35B ↔ 36", "115 VAC", "Enclavamientos"]
-        ]
-      },
-      {
-        marca: "Schindler", modelo: "Smart", fuente: "MULTIMARCAS p.49",
-        nota: "Conectores directos en 110 VAC.",
-        puentes: [
-          ["Fases", "XKPH1 ↔ XKPH2", "110 VAC", "Detector fases"],
-          ["Foso / polea / ISPT", "XISPT1 ↔ XISPT2", "110 VAC", "Serie foso"],
-          ["Finales carrera", "XKNE1 ↔ XKNE2", "110 VAC", "Extremos"],
-          ["Limitador", "XKBV1 ↔ XKBV2", "110 VAC", "Polea limitador"],
-          ["Revisión / stop", "XESE2 ↔ XESE3", "110 VAC", "Conmutación/paro"],
-          ["Puertas ext.", "XISPT2 ↔ XISPT3", "110 VAC", "Rellano"],
-          ["Puertas cabina", "XKTC1 ↔ XKTC2", "110 VAC", "Cabina"]
-        ]
-      },
-      {
-        marca: "Mac Puarsa", modelo: "M 5000", fuente: "MULTIMARCAS p.10",
-        nota: "Revisa CC2 para series y CC3 para maniobra de puertas.",
-        puentes: [
-          ["Cuñas, aflojacables, rev.", "CC2:102 ↔ 220", "110 VAC", "Serie cabina"],
-          ["Puertas cabina", "CC2:105 ↔ 106", "110 VAC", "Contacto cabina"],
-          ["Cerrar / abrir puertas", "CC3:222 / 223", "220 VAC", "Comprobación operador"]
-        ]
-      },
-      {
-        marca: "Mac Puarsa", modelo: "Via Serie", fuente: "MULTIMARCAS p.13",
-        nota: "Separado por conectores XSSH1, XSSC y XSSH2.",
-        puentes: [
-          ["FC, limitador, polea", "1H ↔ 2H (XSSH1)", "110 VAC", "Hueco inicial"],
-          ["Stop foso", "4H ↔ 5H (XSSH1)", "110 VAC", "Foso"],
-          ["Aflojacables y cuñas", "2C ↔ 3C (XSSC)", "110 VAC", "Cabina"],
-          ["Revisión", "3C ↔ 4C (XSSC)", "110 VAC", "Botonera techo"],
-          ["Presencia ext.", "6H ↔ 7H (XSSH2)", "110 VAC", "Rellano"],
-          ["Enclavamiento ext.", "7H ↔ 8H (XSSH2)", "110 VAC", "Cerrojos"],
-          ["Puertas cabina", "8H ↔ 9H (XSSH2)", "110 VAC", "Cabina"]
-        ]
-      },
-      {
-        marca: "Kone", modelo: "EPB 2.4", fuente: "MULTIMARCAS p.32",
-        nota: "Mide tensión antes de puentear entre conectores XH1, XP22 y XC1.",
-        puentes: [
-          ["Polea / stop foso", "XH1.1 ↔ XH1.3", "60VDC/125-220VAC", "Hueco"],
-          ["Presencia ext.", "XH1.5 ↔ XH1.7", "60VDC/125-220VAC", "Rellano"],
-          ["Cerrojos ext.", "XH1.9 ↔ XH1.11", "60VDC/125-220VAC", "Enclavamientos"],
-          ["Stop motor / limitador", "XP22.1 ↔ XP22.3", "60VDC/125-220VAC", "Cuarto máquinas"],
-          ["Puertas cabina", "XC1.5 ↔ XC1.7", "60VDC/125-220VAC", "Cabina"]
-        ]
-      },
-      {
-        marca: "ASETYC", modelo: "Maniobra ASETYC", fuente: "TODAS v2 p.6",
-        nota: "Pares clásicos de cuadro.",
-        puentes: [
-          ["SPE", "20 ↔ 21", "220 VAC", "Serie principal"],
-          ["Stop / AC / Cc", "21 ↔ 23", "220 VAC", "Paro y cables"],
-          ["SCE", "30 ↔ 31", "220 VAC", "Puertas exteriores"],
-          ["SCC", "31 ↔ 32", "220 VAC", "Puertas cabina"],
-          ["Final carrera", "40 ↔ 41", "220 VAC", "Extremos"]
-        ]
-      },
-      {
-        marca: "Meyel", modelo: "Electrónica", fuente: "TODAS v2 p.9",
-        nota: "Errores típicos: 01 serie abierta, 02 en marcha, 03 cierre, 06 contactores.",
-        puentes: [
-          ["Limitador / FC", "1 ↔ 2", "220 VAC", "Seguridad base"],
-          ["Stop / AC / Cc", "2 ↔ 3", "220 VAC", "Paro y cables"],
-          ["SPE", "3 ↔ 4", "220 VAC", "Serie principal"],
-          ["SCE / SCC", "4 ↔ 5", "220 VAC", "Puertas"]
-        ]
-      }
-    ];
+    const DATA = [{"marca": "ALJO", "modelo": "CONTROL LEVEL 1B – Hidráulico (Premontada)", "nota": "LEDs: DL2 Cerrojos cerrada, DL3 Puertas cerrada, DL4 Seguridades cerrada. Final carrera superior solo hidráulico.", "puentes": [["Limitador", "Conector AI (bornas indicadas en esquema)", "—", "Serie limitador de velocidad"], ["Finales, Polea tensora y Stop foso", "Conector AI (bornas indicadas en esquema)", "—", "Serie finales, polea tensora y stop de foso"], ["Puertas exteriores", "Conector AI (bornas 8–10 según esquema)", "—", "Serie puertas exteriores"], ["Cerrojos exteriores", "Conector AI (bornas según esquema)", "—", "Serie cerrojos exteriores"], ["Final carrera superior (hidráulico)", "Bornas 9–10 (carril)", "—", "Final de carrera superior (solo hidráulico)"], ["Acuñamiento, Aflojacables y Bot. Revisión", "Conector AG", "—", "Serie acuñamiento, aflojacables y botonera revisión"], ["Cerrojos embarque 1 y 2", "Conector AG", "—", "Serie cerrojos embarque 1 y 2"]]}, {"marca": "ALJO", "modelo": "ALJOTRONIC CONTROL 1B (Manual Embarba)", "nota": "Bornas AI, AF y AC.", "puentes": [["Contacto limitador", "AI 1 – AI 2", "220 Vac", "Serie limitador de velocidad"], ["Polea tensora, Stop foso, Finales carrera", "AI 3 – AI 4", "220 Vac", "Serie seguridades hueco / finales"], ["Presencia puertas exteriores", "AI 5 – AI 6", "220 Vac", "Serie presencia puertas exteriores"], ["Enclavamiento puertas exteriores", "AI 7 – AI 8", "220 Vac", "Serie cerrojos puertas exteriores"], ["Cambio marcha bajada (CMB)", "AF 2 – AF 1", "220 Vac", "Cambio de marcha bajada"], ["Cambio marcha subida (CMS)", "AF 2 – AF 3", "220 Vac", "Cambio de marcha subida"], ["Paro marcha bajada (PMB)", "AF 5 – AF 4", "220 Vac", "Paro bajada"], ["Paro marcha subida (PMS)", "AF 5 – AF 6", "220 Vac", "Paro subida"], ["Pulsadores revisión bajar/subir (IB-IS)", "AC 1 – AC 2", "220 Vac", "Revisión bajar/subir"], ["Conmutador Normal / Revisión", "AC 3 – AC 4", "220 Vac", "Conmutación inspección"], ["Común revisión", "AC 2 – AC 4", "220 Vac", "Común revisión"], ["Serie puerta cabina", "AC 5 – AC 6", "220 Vac", "Contacto puerta cabina"], ["Cuñas, Aflojacables, Stop cabina/techo", "AC 7 – AC 8", "220 Vac", "Serie seguridades cabina"]]}, {"marca": "ALJO", "modelo": "LEVEL CONTROL 1B – Eléctrico (Bornas / Premontada)", "nota": "LEDs: DL2 Cerrojos, DL3 Puertas, DL4 Seguridades.", "puentes": [["Cerrojos exteriores", "Conector F (8–9 según esquema)", "—", "Serie cerrojos exteriores"], ["Puertas exteriores", "Conector F (10–11 según esquema)", "—", "Serie puertas exteriores"], ["Limitador", "Conector F (12–13 según esquema)", "—", "Serie limitador"], ["Final", "Conector F (14–15 según esquema)", "—", "Serie final de carrera"], ["Acuñamiento, Cerrojos, Aflojacables, Bot. Revisión", "Conector E", "—", "Serie seguridades cabina/revisión"]]}, {"marca": "ALJO", "modelo": "LEVEL CONTROL 1B – Hidráulico (Premontada AF/AG/AE)", "nota": "Incluye PTC/NTC motor en esquema.", "puentes": [["Cerrojos exteriores", "Conector AF", "—", "Serie cerrojos exteriores"], ["Puertas exteriores", "Conector AF", "—", "Serie puertas exteriores"], ["Limitador", "Conector AF", "—", "Serie limitador"], ["Stop foso y Polea tensora", "Conector AF", "—", "Serie foso y polea tensora"], ["Final", "Conector AF", "—", "Serie final"], ["Acuñamiento, Aflojacables y Bot. Revisión", "Conector AG", "—", "Serie revisión/seguridades"], ["Cerrojos", "Conector AG", "—", "Serie cerrojos"]]}, {"marca": "ALTIUS", "modelo": "Serie General (J3 / J5 / J6)", "nota": "LEDs: D1 Rotura correas, D2 Temp/desgaste freno, D7 Auxiliar, D8 Limitador, D9 Hueco, D10 Cabina, D11 Cerraduras cabina, D12 Cerraduras ext., D13 Puertas ext.", "puentes": [["Temperatura cuarto máquinas", "J3 (bornas según esquema)", "—", "Termostato cuarto de máquinas"], ["Cerrojos exteriores, Puertas ext., Limitador, Polea tensora, Stop foso", "J6 (hueco)", "—", "Serie seguridades hueco y puertas ext."], ["Cerrojos, Stop máquina, Trampilla techo, Botonera revisión", "J5 (cabina)", "—", "Serie seguridades cabina"]]}, {"marca": "CARLOS SILVA", "modelo": "HIDRA TPR50 (V2-X1)", "nota": "LEDs: SSG Seguridades principales, SPM Puertas cab-ext, SCR Cerrojos ext, SPA Cerrojos cab.", "puentes": [["Limitador, Stop foso, Polea tensora", "B2 (1–3 según esquema)", "110 Vac", "Serie foso/limitador"], ["Puerta exterior", "B2 (3–4 según esquema)", "110 Vac", "Presencia puertas exteriores"], ["Cerrojos exteriores", "B2 (5–6 según esquema)", "110 Vac", "Enclavamientos puertas exteriores"], ["Cerrojos embarque 1 y 2", "B3 (1–2 según esquema)", "110 Vac", "Serie cerrojos embarque"], ["Acuñamiento, Aflojacables, Finales", "B3 (3–4 según esquema)", "110 Vac", "Serie cuñas/aflojacables/finales"], ["Stop revisión y Botonera revisión", "B3 (4–5 según esquema)", "110 Vac", "Revisión y stop revisión"], ["Temperatura cuarto máquinas (NC)", "B6", "110 Vac", "Termostato cuarto de máquinas"], ["Detector de fases", "A3.7 – A3.5", "110 Vac", "Vigilancia de fases"], ["Cambio marcha subida/bajada", "B4.1 – B4.3", "110 Vac", "CMS / CMB"]]}, {"marca": "CARLOS SILVA", "modelo": "HIDRA TPR60 / TPR70 (Hydra+)", "nota": "LEDs: SSG, PP, EPE, EPC. En TPR70 B6 es final carrera hidráulico (NO).", "puentes": [["Temperatura cuarto máquinas (NC)", "K4 / B6.1 – B6.2", "110 Vac", "Termostato cuarto de máquinas"], ["Seguridades hueco (Limitador, Finales, Stop foso, Polea tensora)", "B7.1 – B7.2", "110 Vac", "Serie seguridades hueco"], ["Presencias puertas exteriores", "B7.2 – B7.3", "110 Vac", "Serie presencias exteriores"], ["Enclavamientos puertas exteriores", "B7.4 – B7.5", "110 Vac", "Serie cerrojos exteriores"], ["Cambio marcha subida (CMS)", "B4.1 – B4.4", "110 Vac", "Cambio subida"], ["Cambio marcha bajada (CMB)", "B4.1 – B4.3", "110 Vac", "Cambio bajada"], ["Seguridades cabina (Acuñamiento, Aflojacables, Stop rev.)", "B8.1 – B8.2", "110 Vac", "Serie seguridades cabina"], ["Presencia puerta cabina / Manuales", "B8.3 – B8.4", "110 Vac", "Puertas cabina"], ["Enclavamiento puerta cabina / Embarques", "B8.5 – B8.6", "110 Vac", "Cerrojos cabina / embarques"]]}, {"marca": "CARLOS SILVA", "modelo": "HIDRA CRONO (Interface VF 1.1)", "nota": "LEDs: SERini, SSGC, SSGE, PPE, PPC, EPE, EPC, SERok.", "puentes": [["Limitador, Stop foso, Amortiguador foso, Polea tensora", "BM9 (MG4)", "—", "Serie foso/limitador"], ["Puertas exteriores, Escalera foso, Stop foso", "BM9 (MG4)", "—", "Serie puertas exteriores/foso"], ["Cerrojos exteriores", "BM9 (MG4)", "—", "Serie cerrojos exteriores"], ["Anclaje cabina, Botonera revisión, Faldón telescópico", "BM2", "—", "Serie revisión/cabina"], ["Acuñamiento, Final", "BM2", "—", "Serie acuñamiento/final"], ["Puertas manuales", "BM2", "—", "Serie puertas manuales"], ["Cerrojos embarque 1 y 2", "BM2", "—", "Serie cerrojos embarque"]]}, {"marca": "CARLOS SILVA", "modelo": "SIRIUS KDT EVO", "nota": "LEDs: SSG, PP, EPE, EPC. Temp. motor/aceite y presostato son NO.", "puentes": [["Stop foso, Tope mecánico, Puertas ext., Cerrojos ext.", "XP50 (MG4)", "—", "Serie hueco/cerrojos exteriores"], ["Botonera revisión, Barandilla, Stop boto. cabina", "XP11", "—", "Serie revisión/cabina"], ["Final carrera, Acuñamiento, Aflojacables", "XP11", "—", "Serie seguridades"], ["Puertas manuales, Cerrojos embarque 1 y 2, Zona", "XP11", "—", "Serie puertas/cerrojos/zona"], ["Temp. motor / aceite (NO) y Presostato (NO)", "XP30 / XP31", "—", "Sondas/presostato (NO)"]]}, {"marca": "CTA", "modelo": "M8PC / SR8P / CR8PH2 / CR10P (Bornas carril)", "nota": "LEDs: P.HOJA / SPH y CERRO. / CERRADURAS.", "puentes": [["Cerrojos cabina", "Bornas 32–78 / 77", "—", "Serie cerrojos cabina"], ["Cerrojos exteriores", "Bornas 76", "—", "Serie cerrojos exteriores"], ["Temperatura cuarto máquinas", "Bornas 185–184", "—", "Termostato cuarto máquinas"], ["Temperatura máquina (NTC 3D-5)", "Bornas 85–84", "—", "Sonda térmica máquina"], ["Sobrecarga / Botonera revisión", "Bornas 75–74 / 34–73", "—", "Sobrecarga y revisión"], ["Acuñamiento, Stop revisión, Puertas exteriores", "Bornas 33–72–71–70", "—", "Serie puertas/revisión"], ["Limitador, Stop foso, Polea tensora, Finales", "Bornas 117–116–17–16", "—", "Serie limitador/foso/finales"]]}, {"marca": "CTA", "modelo": "SR8P / CR8PH2 (Premontada CU15Pc)", "nota": "Conectores 1 (hueco), 2 (finales/foso), 3 (cabina).", "puentes": [["Puertas exteriores / Cerrojos exteriores", "Conector 1 (SP, SC)", "—", "Serie puertas/cerrojos exteriores"], ["Finales, Stop foso, Polea tensora", "Conector 2 (FC)", "—", "Serie foso/finales"], ["Botonera revisión, Acuñamiento, Stop revisión", "Conector 3 (SP)", "—", "Serie revisión/seguridades"], ["Cerrojos cabina, Obstáculo, Fotocélula, Puls. abrir", "Conector 3 (PC, OBS, VSP)", "—", "Serie cabina y barrera"]]}, {"marca": "CTA", "modelo": "MR08", "nota": "LEDs: SPH, SCR, SC, SCI (CN-112.SC y CN-109.CC).", "puentes": [["Final, Stop foso, Polea tensora", "CNC-2", "—", "Serie foso/finales"], ["Puertas exteriores / Cerrojos exteriores", "CNC-2", "—", "Serie puertas/cerrojos exteriores"], ["Limitador", "Bornas 116–117", "—", "Serie limitador"], ["Acuñamiento, Botonera revisión, Cerrojos emb. 1 y 2", "CNC-1", "—", "Serie revisión/cerrojos"], ["Obstáculo / Fotocélula", "CN-112 / CN-109", "—", "Serie obstáculo"]]}, {"marca": "EDEL", "modelo": "EDEL-K2", "nota": "LEDs: 32 Sonda térmica, 31 Reapertura, 36 Tensión series, 36C Cabina, 37 Hueco, 39 Puertas ext., 40 Cerrojos ext., 41 Cerrojos cab.", "puentes": [["PTC Motor (NTC 3D-5)", "M1 (20–32)", "—", "Protección térmica motor"], ["Limitador", "M1 (36–SL)", "—", "Contacto limitador"], ["Serie hueco / cabina / puertas / cerrojos", "C2 / H2 (36C, 37, 39, 40, 41)", "—", "Series principales y puertas"]]}, {"marca": "EDEL", "modelo": "EDEL-K3", "nota": "LEDs: 37 Puertas hueco, 39 Puertas cabina, 41 Cerrojos cabina y exteriores.", "puentes": [["Puente tensión series", "JM2 (36–SL)", "—", "Alimentación series"], ["Finales, Stop foso, Tope foso, Puertas/Cerrojos ext.", "JH2 (SC, 37, 38, 39, 40)", "—", "Serie hueco y puertas ext."], ["Acuñamiento, Aflojacables, Bot. revisión, Cerrojos", "JC5 (SL, SC, 37–41)", "—", "Serie cabina y revisión"], ["Presostato", "JV1 (20–PR)", "—", "Presostato hidráulico"]]}, {"marca": "ELECMEGON", "modelo": "EM 2000 (Eléctrico / Hidráulico)", "nota": "LEDs: SEG, SCE, SCC, AP.", "puentes": [["Finales de carrera subir y bajar", "FC1 – FC2", "110 Vac", "Finales extremos"], ["Relé térmico, detector de fases", "FC2 – S5", "110 Vac", "Protección red/térmico"], ["Stop cabina", "S5 – S6", "110 Vac", "Paro de cabina"], ["Contacto limitador", "6 – 7", "110 Vac", "Limitador de velocidad"], ["Stop foso, polea tensora limitador", "7 – 8", "110 Vac", "Seguridad de foso"], ["Aflojacables, cuñas, stop cabina, rev.", "8 – 138", "110 Vac", "Serie cabina/revisión"], ["Presencia puerta cabina", "138 – 139", "110 Vac", "Puerta cabina"], ["Presencia puertas exteriores", "139 – 131", "110 Vac", "Puertas exteriores"], ["Cerraduras puertas exteriores", "131 – 132", "110 Vac", "Cerrojos exteriores"], ["Cerradura de cabina", "132 – 133", "110 Vac", "Cerrojo cabina"], ["Cambio subida / bajada", "134 – 136 / 134 – 137", "110 Vac", "Cambios de marcha"]]}, {"marca": "ELECMEGON", "modelo": "EM 3000 (Eléctrico / Hidráulico)", "nota": "LEDs: SEG, SPE, SCC.", "puentes": [["Limitador, Cerrojos, Puertas ext., Stop foso, Final", "Bornas serie EM3000 (según esquema)", "—", "Series principales y puertas"], ["Acuñamiento, Aflojacables, Botonera revisión", "Bornas serie EM3000", "—", "Serie cabina/revisión"], ["Temp. motor / aceite / Termistor (hidráulico)", "155–605–150 / 136", "—", "Protecciones térmicas hidráulicas"]]}, {"marca": "ELECMEGON", "modelo": "EM 4000 V1", "nota": "LEDs: SEG, SCE, SCC, AP. En foso/huida reducida XP15 8A–8B lleva medidas compensatorias.", "puentes": [["Stop foso, Limitador, Finales, Polea tensora", "XP13 (FC1, FC2, 5, 139, 131, 132)", "—", "Serie hueco/foso"], ["Acuñamiento, Aflojacables, Bot. revisión, Puertas manuales", "XP14 (8, 138, 139, 132, 133, 403, 405)", "—", "Serie cabina/revisión"], ["Limitador / Medidas compensatorias", "XP15 (8A – 8B)", "—", "Foso/huida normal o reducida"]]}, {"marca": "ELECMEGON", "modelo": "EM 1000 V1", "nota": "Presostato en X3 es NO.", "puentes": [["Presostato (NO)", "X3 (1–2)", "—", "Presostato hidráulico"], ["Stop foso, Tope mecánico, Puertas ext., Cerrojos ext.", "X5 (212, 132, 133, 8, 138)", "—", "Serie hueco/puertas ext."], ["Botonera revisión, Acuñamiento, Trampilla, Puertas man.", "X6", "—", "Serie cabina/revisión"], ["Cerrojos embarque 1 y 2", "X6", "—", "Serie cerrojos embarque"]]}, {"marca": "EMBARBA", "modelo": "S-1V y 2V-PA (Relés enchufables)", "nota": "Placa de relés enchufables.", "puentes": [["Aflojamiento cables, listón móvil operador", "1 – 2", "60 Vdc", "Serie inicial/operador"], ["Serie puertas exteriores", "2 – 3", "60 Vdc", "Puertas exteriores"], ["Serie puerta cabina", "3 – 4", "60 Vdc", "Puerta cabina"], ["Serie cerrojos exteriores", "4 – 5", "60 Vdc", "Cerrojos exteriores"], ["Freno", "7 – 8", "60 Vdc", "Circuito freno"], ["Final carrera inferior / superior", "11–41 / 12–4N", "60 Vdc", "Finales extremos"], ["Interruptor revisión", "73 – 74", "60 Vdc", "Revisión"], ["Final de carrera", "79 – 80", "0VP", "Final de carrera"]]}, {"marca": "EMBARBA", "modelo": "EF-UN / G2-B / 1 Velocidad", "nota": "Maniobra universal puerta automática.", "puentes": [["STOP", "1 – 2", "60 Vdc", "Paro general"], ["Contacto de puerta", "2 – 3", "60 Vdc", "Puerta"], ["Cerrojos", "4 – 5", "0V", "Serie cerrojos"], ["Final carrera y cuñas", "20 – 40", "220 Vac", "Finales/cuñas"], ["Relé térmico", "40 – G", "220 Vac", "Térmico motor"]]}, {"marca": "EMBARBA", "modelo": "EF-2415 2 Velocidades", "nota": "Maniobra universal con giradores.", "puentes": [["Final carrera y cuñas", "1 – 2", "110 Vac", "Finales/cuñas"], ["Relé térmico, guarda motor, int. general", "2 – G", "110 Vac", "Protección motor"], ["Cerrojos cota 0..X", "3 – 4", "110 Vac", "Cerrojos"], ["Presencia puertas exteriores", "5 – 6", "110 Vcc", "Presencia exteriores"], ["Pulsador parada", "7 – 8", "110 Vcc", "Paro"]]}, {"marca": "EMBARBA", "modelo": "Dúomatic EF-CU-2V-15 P", "nota": "Dúplex 2 velocidades con giradores. Stop cabina 13–40 puenteado de origen.", "puentes": [["Presencia puertas exteriores", "1 – 2", "60 Vdc", "Presencia exteriores"], ["Interruptor Revisión/Normal", "2 – 3", "60 Vdc", "Revisión"], ["Cerrojos puertas exteriores", "10 – 12", "0VP (TR)", "Cerrojos exteriores"]]}, {"marca": "EMBARBA", "modelo": "EF UN 14PC (Copiador)", "nota": "Universal 2V puertas automáticas.", "puentes": [["Interruptor revisión", "1 – 2", "60 Vdc", "Revisión"], ["Revisión/Normal y Stop", "1 – 3", "60 Vdc", "Revisión/Stop"], ["Cerrojos puertas exteriores", "52 – 53", "220 Vac", "Cerrojos exteriores"], ["Presencia puertas exteriores", "53 – 54", "220 Vac", "Presencia exteriores"]]}, {"marca": "EMBARBA", "modelo": "ASCEMB01 / ASCEMB01_02", "nota": "Maniobra Embarba serie ASCEMB.", "puentes": [["Cerrojos puertas exteriores AA", "X104: 5–6", "125 Vac", "Cerrojos exteriores"], ["Presencia puertas exteriores AM", "X104: 7–8", "125 Vac", "Presencia exteriores"], ["Serie seguridades hueco", "X104: 9–10", "125 Vac", "Seguridades hueco"], ["Limitador de velocidad", "X120: 1–2", "125 Vac", "Limitador"], ["Entrada/salida serie seguridad cabina", "X208: 1–2", "125 Vac", "Serie cabina"], ["Serie seg. insp. y ptas cabina", "X208: 3–4", "125 Vac", "Inspección/puertas cab."], ["Cables flojos / Paro / Cuñas", "X214 / X215 / X216", "125 Vac", "Seguridades cabina"]]}, {"marca": "ENIER", "modelo": "MXL1", "nota": "LEDs: 11 Presostato, 12 Stop y hueco, 13 Cerrojos E22-E23, 14 Puertas ext., 19 Tope foso, 20 Tope huida.", "puentes": [["Presostato", "Conector 3 (E13–E14)", "—", "Presostato"], ["Aflojacables, Final, Stop foso", "Conector 3 (E15–E17)", "—", "Serie foso/finales"], ["Zona / Puertas exteriores", "Conector 3 (E18–E21)", "—", "Zona y puertas ext."], ["Cerrojos cabina y exteriores", "Conector 4 (E22–E23)", "—", "Serie cerrojos"], ["Tope foso / Tope huida", "Conector 4 (E24–E26)", "—", "Topes mecánicos"]]}, {"marca": "EXCELSIOR", "modelo": "TOKIBAT 2007 / V07", "nota": "LEDs: DL24 PTC, DL25 SM, DL26 SCM, DL27 SSH, DL28 SSC, DL29 PRES, DL30 LOCKS, DL32 ENCL.", "puentes": [["Contacto limitador", "J28.1 – J28.2", "48 Vac", "Limitador"], ["Finales de carrera", "J28.3 – J28.4", "48 Vac", "Finales"], ["Contacto aflojacables", "J28.5 – J28.6", "48 Vac", "Aflojacables"], ["Puertas cabina frontal / trasera", "J42.1–2 / J43.1–2", "48 Vac", "Puertas cabina"], ["Seguridades hueco", "P1.5 – P1.6", "48 Vac", "SSH"], ["Seguridades cabina", "P1.6 – P1.7", "48 Vac", "SSC"], ["Presencias puertas exteriores", "P1.7 – P1.8", "48 Vac", "PRES"], ["Cerrojos puertas exteriores", "P1.8 – P1.9", "48 Vac", "LOCKS"], ["Cerrojos embarque 1 y 2 / Revisión / Aflojacables-Acuñam.", "CAB_1 (bornas 1–14)", "—", "Serie cabina/revisión"], ["Cerrojos ext., Puertas ext., Stop foso, Finales, Limitador", "HUE_1 (bornas 1–8)", "—", "Serie hueco/limitador"]]}, {"marca": "FAIN", "modelo": "EKM66 / 2V-VF (Eléctrico)", "nota": "LEDs: CC, ST, SF, SS, SP, SC / SK0, SK1, SK2, H40.", "puentes": [["Contacto limitador", "M7 – M8", "110 Vac", "Limitador"], ["Finales de carrera y stop foso", "H2 – H3", "110 Vac", "SF / foso"], ["Presencia puertas exteriores", "H4 – H5", "110 Vac", "SP"], ["Cerrojos exteriores", "H5 – H6", "110 Vac", "SC"], ["Antefinal bajar / subir", "H8–H7 / H8–H9", "110 Vac", "Antefinales"], ["Cuñas, aflojacables, stop cabina", "C8 – C9", "110 Vac", "Seguridades cabina"], ["Cerraduras puertas cabina", "C10 – C11", "110 Vac", "CC"], ["Conmutador Nor/Rev / Bajar / Subir", "C17–C23 / C22 / C21", "0 Vdc", "Revisión"], ["Micros freno (C330)", "V1 – 48 – 47", "—", "Detección freno"]]}, {"marca": "FAIN", "modelo": "EKM66 / Hidráulico", "nota": "Incluye C304 (presostato), C200B y C101.", "puentes": [["Presostato, Limitador", "B11 – B12 / C304 (V10–V11)", "110 Vac", "Presostato/limitador"], ["Finales carrera, stop foso", "H2 – H3", "110 Vac", "Foso/finales"], ["Presencia / Enclavamiento puertas ext.", "H4–H5 / H4–H6", "110 Vac", "Puertas/cerrojos ext."], ["Cuñas, aflojacables, stop cabina", "C8 – C9", "110 Vac", "Seguridades cabina"], ["Serie puertas cabina", "C10 – C11", "110 Vac", "CC"]]}, {"marca": "HATS / ZEUS", "modelo": "ZEUS (Asociados)", "nota": "Conectores J9 (cabina), J10 (hueco), J11 (cuarto máquinas), J12 (PTC/presostato).", "puentes": [["Cerrojos embarque 1 y 2, Bot. revisión, Acuñamiento, Aflojacables", "J9", "—", "Serie cabina/revisión"], ["Cerrojos ext., Finales, Stop foso, Polea tensora, Limitador", "J10", "—", "Serie hueco/limitador"], ["Trampilla mantenimiento", "J11", "—", "Cuarto máquinas"], ["PTC motor / Presostato (NC)", "J12", "—", "Protección térmica/presión"]]}, {"marca": "INAUXA", "modelo": "HOMELIFT", "nota": "LEDs: SC2 Final carrera (solo hidráulico), SC3 Exteriores-cabina, SC4 Stop-barrera.", "puentes": [["Final carrera (solo hidráulico)", "40 – 41", "—", "SC2"], ["Correa limitador, Stop foso, Tope foso, Puertas/Cerrojos ext.", "Bornas 42–47", "—", "SC3"], ["Finales, Acuñamiento, Bot. revisión, Cerrojos emb. 1 y 2", "Bornas 64–77", "—", "Serie cabina/revisión"]]}, {"marca": "INAUXA", "modelo": "MUE 5001 / 5002", "nota": "Maniobra Inauxa eléctrica/hidráulica.", "puentes": [["Puerta, limitador, aflojacables (hidráulicos)", "X133: 1–2", "220 Vac", "Serie hidráulica"], ["Final subir hid., int. foso, polea limitador", "X150: 1–4", "220 Vac", "Serie foso/limitador"], ["Presencia cerraduras exteriores", "X150: 5–6", "220 Vac", "Presencia ext."], ["Enclavamiento puertas exteriores", "X150: 7–8", "220 Vac", "Cerrojos ext."], ["Cuñas y aflojacables cabina (eléctricos)", "X205: 1–2", "220 Vac", "Seguridades cabina"], ["Finales carrera", "X206: 1–2", "220 Vac", "Finales"], ["Stop botonera revisión / Revisión", "X207: 1–2 / 3–4", "220 Vac", "Revisión"], ["Puerta cabina embarque 1 / 2", "X209: 1–2 / X210: 1–2", "220 Vac", "Puertas cabina"], ["Vigilancia contactores", "X146: 1–2", "24 Vdc", "Control contactores"]]}, {"marca": "KONE", "modelo": "MONOESPACE / LOP 230", "nota": "LEDs: Shaft Door Contact, Car Door Contact, Safety Input.", "puentes": [["Deslizamiento cables, salida emergencia", "XLH3.1 – XLH3.3", "230 Vac", "Serie emergencia/cables"], ["Stop foso, polea tensora limitador", "XLH4.1 – XLH4.5", "230 Vac", "Serie foso"], ["Recuperación 270", "XLH5.1/3/5/7", "230 Vac", "Revisión/recuperación"], ["Limitador", "XLH6.1 – XLH6.3", "230 Vac", "Limitadores"], ["Puertas de pasillo", "XLH7.1 – XLH7.3", "230 Vac", "Shaft Door Contact"], ["Final de carrera y cuñas", "XLH8.7 – XLH8.9", "230 Vac", "Safety Input"]]}, {"marca": "KONE", "modelo": "MONOESPACE 1 / LCE 230", "nota": "Placa LCECPU.", "puentes": [["Stop máquina", "XM1.1 – XM1.3", "230 Vac", "Paro máquina"], ["Limitador", "XM3.1 – XM3.3", "230 Vac", "Limitador"], ["Polea tensora limitador y stop foso", "XH1.1 – XH1.5", "230 Vac", "Foso"], ["Interruptor recuperación 270", "XM2.3 – XM2.7", "230 Vac", "Recuperación"], ["Final carrera, cuñas, revisión", "XC1.1 – XC1.3", "230 Vac", "Serie cabina"], ["Stop rev., rev., vástago enclav. cabina", "XC1.1 – XC1.5", "230 Vac", "Enclavamiento cabina"], ["Puertas cabina / exteriores", "XC1.5–7 / XH2.1–3", "230 Vac", "Puertas"], ["Biestables 77:U / 77:N", "XT1.7 / XT1.8", "24 Vdc", "Sincronismo"]]}, {"marca": "KONE", "modelo": "EPB 2.4", "nota": "Conectores XH1, XP22, XC1, XM8.", "puentes": [["Polea tensora, stop foso, limitador, finales hueco", "XH1.1 – XH1.3", "60–220 V", "Serie hueco"], ["Presencia puertas exteriores", "XH1.5 – XH1.7", "60–220 V", "Presencia ext."], ["Cerraduras puertas exteriores", "XH1.9 – XH1.11", "60–220 V", "Cerrojos ext."], ["Stop motor, limitador", "XP22.1 – XP22.3", "60–220 V", "Paro/limitador"], ["Final carrera cabina, revisión, stop techo", "XC1.3 – XC1.5", "60–220 V", "Serie cabina"], ["Puertas cabina", "XC1.5 – XC1.7", "60–220 V", "Puertas cabina"]]}, {"marca": "MAC PUARSA (MP)", "modelo": "M 5000 / Micro Basic", "nota": "LEDs: DL21 Puertas cerrada, DL45 Cerrojos cerrada.", "puentes": [["Limitador y polea tensora", "CH2: 220 – 103", "110 Vac", "Limitador/tensora"], ["Presencia, stop foso y final carrera", "CH2: 103 – 104", "110 Vac", "Foso/presencia/final"], ["Enclavamiento puertas exteriores", "CH2: 104 – 105", "110 Vac", "Cerrojos exteriores"], ["Cuñas, aflojacables y bot. revisión", "CC2: 102 – 220", "110 Vac", "Cabina/revisión"], ["Puertas cabina", "CC2: 105 – 106", "110 Vac", "Serie puertas cabina"]]}, {"marca": "MAC PUARSA (MP)", "modelo": "Micro Simplex", "nota": "Maniobra MP Micro Simplex.", "puentes": [["Final de carrera", "219 – 220", "110 Vac", "Final"], ["Limitador de velocidad", "219 – 285", "110 Vac", "Limitador"], ["Cuñas, aflojacables, bot. revisión", "102 – 220", "110 Vac", "Cabina/revisión"], ["Puertas de cabina", "105 – 106", "110 Vac", "Puerta cabina"], ["Presencia puertas exteriores", "103 – 104", "110 Vac", "Presencia ext."], ["Enclavamiento puertas exteriores", "104 – 105", "110 Vac", "Cerrojos ext."]]}, {"marca": "MAC PUARSA (MP)", "modelo": "Via Serie (VS-SMQ3 / VS-SMQ4)", "nota": "LEDs serie: 1H, 2H, 3C, 3'C, 6H, 7H-7C, 8C-8H, 9H, 9S.", "puentes": [["Finales, limitador, polea tensora", "XSSH1: 1H – 2H", "110 Vac", "2H Serie hueco/final"], ["Stop de foso", "XSSH1: 4H – 5H", "110 Vac", "Stop foso"], ["Aflojamiento cables y cuñas", "XSSC: 2C – 3C", "110 Vac", "3C Serie cuñas/faldón"], ["Botonera de revisión", "XSSC: 3C – 4C", "110 Vac", "Revisión"], ["Puertas de cabina", "XSSH2: 8H – 9H", "110 Vac", "8C-8H Cabina"], ["Presencia puertas exteriores", "XSSH2: 6H – 7H", "110 Vac", "7H-7C Presencia ext."], ["Enclavamiento puertas exteriores", "XSSH2: 7H – 8H", "110 Vac", "9H Cerrojos ext."]]}, {"marca": "ORONA", "modelo": "ARCA I", "nota": "LEDs: RED, P36, P35, P32.", "puentes": [["Polea tensora, stop foso, finales carrera", "JC3.1 – JC3.4", "110 Vac", "P36 Hueco/foso"], ["Contacto limitador", "JM4.1 – JM4.2", "110 Vac", "Limitador"], ["Final carrera cabina", "JC2.3 – JC2.4", "110 Vac", "Final cabina"], ["Pulsadores revisión / Nor-Rev y stop cab.", "JC2.4–6 / JC2.5–6", "110 Vac", "Revisión/stop"], ["Presencias puertas exteriores", "JC3.5 – JC3.6", "110 Vac", "P35 Presencias"], ["Puertas cabina", "JC2.1 – JC2.2", "110 Vac", "Puerta cabina"], ["Cerrojos puertas exteriores", "JC3.7 – JC3.8", "110 Vac", "P32 Cerrojos"]]}, {"marca": "ORONA", "modelo": "ARCA II", "nota": "LEDs: P36, P35, P32.", "puentes": [["Polea lim. cabina/contrap., stop foso", "J10.7 – J10.6", "110 Vac", "P36 Foso/poleas"], ["Limitadores cab./contrap., finales hueco", "J10.6 – J10.3", "110 Vac", "Limitadores/finales"], ["Cuñas, final carrera cabina", "J12.6 – J12.5", "110 Vac", "Cabina"], ["Normal / Revisión cuadro / cabina", "J12.5–4 / J12.4–3", "110 Vac", "Revisión"], ["Serie presencias", "J23.2 – J23.1", "110 Vac", "P35 Presencias"], ["Serie cerrojos", "J10.2 – J10.1", "110 Vac", "P32 Cerrojos"]]}, {"marca": "ORONA", "modelo": "ARCA III (Bypass)", "nota": "LEDs: P32, P35, P35B, P36. Usar conmutadores/puentes de bypass de placa (J24, J25, J26).", "puentes": [["Seguridades cabina (revisión)", "Puente/Bypass J24", "—", "Permite revisión con seg. cabina puenteadas"], ["Cerraduras cabina (revisión)", "Puente/Bypass J25", "—", "Permite revisión con cerraduras cab. puenteadas"], ["Cerraduras exteriores (revisión)", "Puente/Bypass J26", "—", "Permite revisión con cerraduras ext. puenteadas"]]}, {"marca": "ORONA", "modelo": "UP 900", "nota": "Serie UP 900.", "puentes": [["Polea tensora limitador", "22 – 28", "115 Vac", "PT"], ["Finales carrera sup./inf.", "28 – 29", "115 Vac", "OA, OB"], ["Limitador / Cuñas", "29–29A / 29A–29B", "115 Vac", "LV / PC"], ["Normal/Revisión cuadro", "30 – 30A", "115 Vac", "BMCM"], ["Aflojamiento cables / Stop techo", "30B–30C / 30C–32", "115 Vac", "AC / ALT"], ["Presencia puertas pisos", "32 – 35", "115 Vac", "CPO..CPU"], ["Puerta cabina / Cerrojos pisos", "35–35B / 35B–36", "115 Vac", "CC / CTO..CTU"]]}, {"marca": "OTIS", "modelo": "NE 300_LB y LB II", "nota": "LEDs: VLC, DW, DFC, /ES, /INS, DOB, DZ.", "puentes": [["SOS (cuñas), TES (stop techo), OS (limitador), 7LS/8LS", "P1.7 – P3.3", "110 Vac", "/ES"], ["PES (stop foso), GTC (pesa limitador), ADS (presencia)", "P3.3 – P3.11", "110 Vac", "DW"], ["DS (cerradura ext.), GS (puerta cabina)", "P3.11 – P3.7", "110 Vac", "DFC"], ["1LS / 2LS (antefinales)", "P4.10 / P4.9", "24 Vdc", "Antefinales"]]}, {"marca": "OTIS", "modelo": "LCB_II / MCS 220", "nota": "LEDs: BC, VLC, NOR/DIAG, INS, ES, DW, DFC, DOL, DOB, LV/DZ.", "puentes": [["TES (stop techo)", "2C1 – 2C3", "110 Vac", "Serie techo"], ["SOS, UDLS (cuñas y final)", "2C3 – 2C2", "110 Vac", "Cuñas/final"], ["OS (polea limitador)", "3M1 – 3M3", "110 Vac", "Limitador"], ["GTC, PES (polea tensora y stop foso)", "2H2 – 2H4", "110 Vac", "Foso"], ["ADS, RADS (presencia puertas ext.)", "2H4 – 2H3", "110 Vac", "DW"], ["DS, RDS (cerraduras puertas ext.)", "2H3 – 2H1", "110 Vac", "Cerrojos ext."], ["GS, RGS (puertas cabina)", "2C4 – 2C5", "110 Vac", "DFC"]]}, {"marca": "OTIS", "modelo": "LCB_II / MCS 120 (Hidráulico)", "nota": "Válvulas 55 Vdc.", "puentes": [["TES (stop techo)", "2C1 – 2C3", "110 Vac", "Serie techo"], ["SOS (cuñas)", "2C3 – 2C2", "110 Vac", "Cuñas"], ["PES (stop foso)", "2H2 – 9C1", "110 Vac", "Foso"], ["XDC (relé autoleva)", "9C1 – 9C2", "110 Vac", "Autoleva"], ["ADS / DS / GS", "2H4–2H3 / 2H3–2H1 / 2C4–2C5", "110 Vac", "DW / DFC"]]}, {"marca": "OTIS", "modelo": "GEN2 Comfort", "nota": "Conectores P102C, P3M, P2H.", "puentes": [["TES, TCI 1", "P102C1 – 102C3", "110 Vac", "Stop techo/revisión"], ["SOS, UDLS", "P102C3 – 102C2", "110 Vac", "Cuñas/final"], ["OS", "P3M1 – P3M3", "110 Vac", "Limitador"], ["GTC, PES", "P2H2 – P2H4", "110 Vac", "Tensora/foso"], ["ADS / DS", "P2H4–P2H3 / P2H3–P2H1", "110 Vac", "DW / cerrojos ext."], ["GS", "P102C4 – P102C5", "110 Vac", "DFC"]]}, {"marca": "OTIS", "modelo": "GEN2 Comfort LVA", "nota": "Circuito de seguridad 48 Vdc.", "puentes": [["TES, TCI-1", "102C.1 – 102C.2", "48 Vdc", "Stop/Nor-Rev"], ["OS, SOS, UDLS, BTS", "102C.2 – 102C.3", "48 Vdc", "Limitador/cuñas/final/cinta"], ["GTC, SCS, PES", "P2H.1 – P2H3", "48 Vdc", "Tensora/aflojacables/foso"], ["BFS (buffer)", "P2H.1 – P2H.2", "48 Vdc", "Amortiguadores"], ["DS (puertas ext.)", "P2H.3 – P2H.5", "48 Vdc", "DW"], ["GS / TCI-2", "102C.5 – 102C.6", "48 Vdc", "DFC / Nor-Rev 2"]]}, {"marca": "REKOBA", "modelo": "EKM 64", "nota": "LEDs: H67 Seguridades principales, H64 Cerrojos cab-ext.", "puentes": [["Detector fases y térmicos", "DAS – 12", "220 Vac", "Red/térmicos"], ["Limitador sala máquinas", "12 – 13", "220 Vac", "Limitador"], ["Final carrera, limitador, stop foso", "FG – FG", "220 Vac", "H67"], ["Revisión, stop techo, cuñas", "C1.15 – 16", "220 Vac", "Cabina/revisión"], ["Presencia puertas pisos", "E1.6 – 7", "220 Vac", "Presencia ext."], ["Cerraduras pisos", "E1.9 – 10", "220 Vac", "Cerrojos ext."], ["Contactos puerta cabina", "C1.10 – 11", "220 Vac", "Puerta cabina"]]}, {"marca": "REKOBA", "modelo": "KSA 18", "nota": "LEDs: H1 Cerrojos ext., H2 Seguridad abierta, H6 Puertas piso cerradas, H13 Sobrecarga, H14 Temp. motor, H15 Cerrojos cerrada, H40 OK.", "puentes": [["Series hueco/foso/puertas/cerrojos", "Bornas M1 / M2 / M3 (según esquema)", "—", "H1, H2, H6, H15"]]}, {"marca": "SCHINDLER", "modelo": "MICONIC LX", "nota": "LEDs: T1 IUSK, T2 ISPT, T3 IKNE, T4 RTS, T5 ISK.", "puentes": [["Serie foso / limitador-cabina / puertas ext. / cerrojos", "X3-4-4 / X3-4-2 / bornas 9–12", "—", "T2–T5"]]}, {"marca": "SCHINDLER", "modelo": "SMART 001 / CRIPS", "nota": "LEDs: RPTH / RKPH, IKNE / ISPT, ISK.", "puentes": [["Detector falta fases", "XKPH1 – XKPH2", "110 Vac", "RKPH"], ["Stop foso, polea tensora, amortiguadores", "XISPT1 – XISPT2", "110 Vac", "ISPT"], ["Contactos de cuñas", "XKF1 – XKF2", "110 Vac", "Cuñas"], ["Finales de carrera", "XKNE1 – XKNE2", "110 Vac", "Finales"], ["Contacto limitador", "XKBV1 – XKBV2", "110 Vac", "Limitador"], ["Revisión / Normal y stop", "XESE2 – XESE3", "110 Vac", "Revisión"], ["Rescatador", "XKHA2 – XKHA1", "110 Vac", "ISK"], ["Puertas exteriores", "XISPT2 – XISPT3", "110 Vac", "Puertas ext."], ["Puertas cabina", "XKTC1 – XKTC2", "110 Vac", "Puertas cab."]]}, {"marca": "SCHINDLER", "modelo": "EUROLIFT MX-GC", "nota": "DUEISK-A: cortocircuito en línea de seguridades.", "puentes": [["Protección fases", "SK1.1 – SK1.2", "24/55 Vdc", "T1"], ["Trampilla, stop maniobra, foso, amort., finales, limitador", "SKS1–SKS2 / SKS2–SKS3", "24/55 Vdc", "T2 / T3A"], ["Cuñas / Revisión cabina / Puertas piso", "SKC1–2 / SKC2–3 / KTS1–3", "24/55 Vdc", "T3B / T4"], ["Cerrojos ext. / Puerta cabina", "KV1–KV2 / SK2.1–SK2.2", "24/55 Vdc", "T5"]]}, {"marca": "SCHINDLER", "modelo": "BIONIC 5 Rel. 2/4/6 (3300)", "nota": "LEDs: LUEISK, IUSK, ISPT, RTS, ISK.", "puentes": [["Aflojacables", "KSS1 – KSS2", "24/55 Vdc", "IUSK"], ["Stop foso, polea tensora, escalera foso", "SKS1 – SKS2", "24/55 Vdc", "ISPT"], ["Cerraduras puertas exteriores", "SKS2 – SKS3", "24/55 Vdc", "RTS"], ["Puerta cabina, anclaje / cuñas, finales", "SKC1–3 / SKC2–3", "24/55 Vdc", "Cabina"], ["Limitador de velocidad", "KBV1 – KBV2", "24/55 Vdc", "Limitador"], ["Puertas cabina frontal / trasera", "KTC1–2 / 2KTC1–2", "24/55 Vdc", "Cabina"], ["Trampillas / Cuñas / Finales", "KCBS1–3 / UCC1–2 / KNE1–2", "24/55 Vdc", "Seguridades"], ["Rescatador", "XESE5 – XESE6", "24/55 Vdc", "ISK"]]}, {"marca": "SISTEL / SMARTLIFT", "modelo": "TW1 / TW+ (68502513 V.28A)", "nota": "LEDs: SSEG, SPM, SPA. Maniobra 110 Vac series.", "puentes": [["Antefinal inferior / superior", "98, 141 / 97, 141", "110 Vac", "Antefinales"], ["Trampilla registro, polea limitador", "52, 142", "110 Vac", "Registro/limitador"], ["Finales, stop foso, polea tensora lim.", "139, 99", "110 Vac", "SSEG"], ["Cerrojos puertas exteriores", "101, 143", "110 Vac", "SPA"], ["Stop rev., aflojacables, cuñas", "142, 141", "110 Vac", "Revisión/cuñas"], ["Serie puertas cabina", "143, 144", "110 Vac", "SPM"], ["Presencia puertas exteriores", "100, 99", "110 Vac", "Presencia ext."]]}, {"marca": "SISTEL / SMARTLIFT", "modelo": "DELTA+ (68506058F)", "nota": "LEDs: LIMTS, SSEG, SPM, LOCKS, SPA.", "puentes": [["Serie seguridades cuarto máquinas y hueco", "X106", "24 Vdc", "LIMTS"], ["Serie seguridades y potencia cabina", "X108", "24/110 V", "SSEG"], ["Relé zona desenclavamiento / serie", "X211 / X212", "24/110 V", "Zona"], ["Final carrera biestable / cables flojos / paro / cuñas", "X213–X216", "110 Vac", "Seguridades"], ["Puertas cabina embarque 1 / 2", "X217 / X218", "110 Vac", "SPM"]]}, {"marca": "THYSSEN", "modelo": "SERIE C", "nota": "LEDs: L9, L8, L7.", "puentes": [["Int. cuarto poleas / Klixon / Foso-tensora", "A1–A2 / A2–A3 / A3–A4", "230 Vac", "Serie principal"], ["Amort., finales / Limitador", "A4–A5 / A6–A7", "230 Vac", "Limitador/finales"], ["Cuñas / Stop techo-botonera", "E1–E2 / E2–72X", "230 Vac", "Cabina"], ["Revisión techo / cuadro", "72X–E4 / E4–F3", "230 Vac", "Revisión"], ["Presencia / Enclavamiento", "F3–B1,B2 / B3–B4", "230 Vac", "Puertas/cerrojos ext."], ["Puertas cabina", "E5–E6", "230 Vac", "Cabina"]]}, {"marca": "THYSSEN", "modelo": "SERIE CMC / CMC 2 / CMC 3", "nota": "LEDs: SEG, PRES, ENCL. Códigos *0..*9.", "puentes": [["VTH1 / RIF (relé fases)", "A14 – A1 (RIF 1,3 en CMC3)", "230/240 Vac", "Fases"], ["Stop foso, poleas, amort., finales (CMC3 A1–A3)", "A5 – A7", "230/240 Vac", "SEG"], ["Limitadores cab./contrap. (CMC3 A4–A5)", "A8 – A9", "230/240 Vac", "Limitadores"], ["Cuñas (B1–B2) / Stop rev. & Nor-Rev (B1–B3/B4)", "B1–B2 / B1–B3", "230/240 Vac", "Cabina/revisión"], ["Puertas cabina", "B5 – B6", "230/240 Vac", "PRES"], ["Presencia / Enclavamiento ext.", "C1–C2 / C6–C7", "230/240 Vac", "PRES / ENCL"]]}, {"marca": "THYSSEN", "modelo": "CMC 4", "nota": "LEDs: SEG, PRES, ENCL, FYS OK.", "puentes": [["Stop máquina", "CN33.1(A1) – CN33.2(A2)", "230 Vac", "Paro máquina"], ["Stop foso, poleas, (hid.: final cab., aflojacables)", "CN26.1(A3) – CN26.2(A4)", "230 Vac", "SEG"], ["Amortiguadores cab. y contrap.", "CN26.2(A4) – CN26.3(A5)", "230 Vac", "Amortiguadores"], ["Limitadores cab. y contrap.", "CN27.1(A6) – CN27.2(A7)", "230 Vac", "Limitadores"], ["Final carrera, cuñas, faldón", "CN31.6(B1) – CN31.5(B2)", "230 Vac", "Cabina"], ["Pestillos, trampilla, stop rev., Nor/Rev 1/2", "CN31.6(B1) – CN31.3/4", "230 Vac", "Revisión"], ["Presencia frontales / traseras", "CN32.2–1 / CN36.2–1", "230 Vac", "PRES"], ["Puertas cabina front./tras.", "CN31.2(B5) – CN35.1(B6)", "230 Vac", "Cabina"], ["Enclavamiento front. / tras.", "CN25.3–2 / CN37.3–2", "230 Vac", "ENCL"]]}, {"marca": "THYSSEN", "modelo": "CMC 4+", "nota": "⚠️ NO PUENTEAR SIN DESCONECTAR ANTES X160.1,2.", "puentes": [["Stop máquina y aflojacables", "X152.2(A1) – X152.1(A2)", "230 Vac", "SEG (desconectar X160.1-2 antes)"], ["Stop foso, poleas tensoras, amortiguadores", "X153.3(A3) – X153.1(A5)", "230 Vac", "SEG"], ["Limitadores cab. y contrap.", "X137.3(A6) – X137.2(A7)", "230 Vac", "Limitadores"], ["Finales, cuñas, faldón", "X155.3(B2) – X155.4(B1)*", "230 Vac", "Cabina"], ["Pestillos, trampilla, stop techo", "X155.3(B2) – X155.2(G2)*", "230 Vac", "Revisión"], ["Puertas cabina front. y tras.", "X144.1(B5) – X144.2(B6)*", "230 Vac", "Cabina"]]}, {"marca": "THYSSEN", "modelo": "SERIE F (Monoplaca / Biplaca)", "nota": "LEDs: L4, L5, L6.", "puentes": [["Relé fases 1, 3", "C1 – A1", "230 Vac", "Fases"], ["Int. cuarto poleas", "A3 – A4", "230 Vac", "Cuarto poleas"], ["Foso, compensador, tensor, amort., finales", "A5 – A6", "230 Vac", "L4"], ["Disparo, limitador", "A7 – A8", "230 Vac", "Limitador"], ["Cuñas, stop rev., stop cab., aflojacables", "C2 – C3", "230 Vac", "Cabina/revisión"], ["Presencia / Puertas cab. / Enclavamiento", "B1–B2 / C4–C5 / B6–B7", "230 Vac", "L5 / L6"]]}, {"marca": "THYSSEN", "modelo": "TCI / TCM", "nota": "Serie TCI y TCM.", "puentes": [["Stop foso, polea tensora (TCI) / (-X1) 104–111 (TCM)", "SK – PK / (-X1) 104–111", "230 Vac", "Foso/tensora"], ["Limitador, finales (TCI) / (-X1) 111–116–120 (TCM)", "PK – EK / (-X1) 111–120", "230 Vac", "Limitador/finales"], ["Cuñas / Stop cab. / Nor-Rev", "F11–F12 / F14–F15 / F15–F17", "230 Vac", "Cabina/revisión"], ["Puerta cabina / Puertas ext.", "KK–TK / TK–RK (o (-X1) 111–113 / 133–137)", "230 Vac", "Puertas"]]}];
 
-    const $buscar = document.getElementById("buscar");
-    const $marca = document.getElementById("marca");
-    const $modelo = document.getElementById("modelo");
-    const $meta = document.getElementById("meta");
-    const $nota = document.getElementById("nota");
-    const $cuerpo = document.getElementById("cuerpo");
-    const $copiado = document.getElementById("copiado");
+    const brandSelect = document.getElementById('brandSelect');
+    const modelSelect = document.getElementById('modelSelect');
+    const searchInput = document.getElementById('searchInput');
+    const modelNote = document.getElementById('modelNote');
+    const tbody = document.getElementById('tbody');
+    const copyBtn = document.getElementById('copyBtn');
+    const toast = document.getElementById('toast');
 
-    function filtradas() {
-      const q = $buscar.value.trim().toLowerCase();
-      if (!q) return FICHAS;
-      return FICHAS.filter(f => JSON.stringify(f).toLowerCase().includes(q));
+    const brands = [...new Set(DATA.map(d => d.marca))].sort((a, b) => a.localeCompare(b, 'es'));
+    brandSelect.innerHTML = brands.map(b => `<option value="${b}">${b}</option>`).join('');
+
+    function populateModels() {
+      const brand = brandSelect.value;
+      const models = DATA.filter(d => d.marca === brand);
+      modelSelect.innerHTML = models.map((m, idx) => `<option value="${idx}">${m.modelo}</option>`).join('');
+      renderTable();
     }
 
-    function pintarMarcas() {
-      const lista = filtradas();
-      const marcas = [...new Set(lista.map(f => f.marca))].sort();
-      $marca.innerHTML = marcas.map(m => `<option value="${m}">${m}</option>`).join("");
-      pintarModelos();
+    function getCurrentRecord() {
+      const brand = brandSelect.value;
+      const models = DATA.filter(d => d.marca === brand);
+      return models[Number(modelSelect.value)] || models[0];
     }
 
-    function pintarModelos() {
-      const lista = filtradas().filter(f => f.marca === $marca.value);
-      $modelo.innerHTML = lista.map((f, i) => `<option value="${i}">${f.modelo}</option>`).join("");
-      pintarTabla();
-    }
+    function renderTable() {
+      const rec = getCurrentRecord();
+      if (!rec) return;
+      const q = searchInput.value.trim().toLowerCase();
+      modelNote.innerHTML = `<strong>${rec.marca} — ${rec.modelo}</strong> · ${rec.nota}`;
 
-    function fichaActual() {
-      const lista = filtradas().filter(f => f.marca === $marca.value);
-      return lista[Number($modelo.value) || 0] || null;
-    }
+      const rows = rec.puentes.filter(r =>
+        !q || r.some(cell => String(cell).toLowerCase().includes(q))
+      );
 
-    function pintarTabla() {
-      $copiado.textContent = "";
-      const f = fichaActual();
-      if (!f) {
-        $meta.textContent = "Sin resultados";
-        $nota.textContent = "";
-        $cuerpo.innerHTML = `<tr><td colspan="4">Prueba con otro término en el buscador.</td></tr>`;
-        return;
-      }
-      $meta.textContent = `${f.marca} — ${f.modelo} (${f.fuente})`;
-      $nota.textContent = f.nota;
-      $cuerpo.innerHTML = f.puentes.map(([elem, par, volt, desc]) => `
+      tbody.innerHTML = rows.map(r => `
         <tr>
-          <td>${elem}</td>
-          <td class="par">${par}</td>
-          <td>${volt}</td>
-          <td>${desc}</td>
+          <td>${r[0]}</td>
+          <td><strong>${r[1]}</strong></td>
+          <td>${r[2]}</td>
+          <td>${r[3]}</td>
         </tr>
-      `).join("");
+      `).join('') || `<tr><td colspan="4">Sin resultados para "${searchInput.value}".</td></tr>`;
     }
 
-    function copiarChuleta() {
-      const f = fichaActual();
-      if (!f) return;
-      const texto = [
-        `${f.marca} - ${f.modelo} (${f.fuente})`,
-        ...f.puentes.map(([e, p, v]) => `- ${e}: ${p} [${v}]`)
-      ].join("\n");
-      navigator.clipboard?.writeText(texto).then(() => {
-        $copiado.textContent = "Copiado al portapapeles.";
-      }).catch(() => {
-        $copiado.textContent = "No se pudo copiar automáticamente.";
-      });
-    }
+    copyBtn.addEventListener('click', async () => {
+      const rec = getCurrentRecord();
+      if (!rec) return;
+      const lines = [
+        `${rec.marca} - ${rec.modelo}`,
+        'ELEMENTO | PUENTEAR | TENSIÓN | QUÉ HACE',
+        ...rec.puentes.map(r => r.join(' | '))
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+      } catch {
+        alert(lines.join('\n'));
+      }
+    });
 
-    pintarMarcas();
+    brandSelect.addEventListener('change', populateModels);
+    modelSelect.addEventListener('change', renderTable);
+    searchInput.addEventListener('input', renderTable);
+
+    populateModels();
   </script>
 </body>
 </html>
