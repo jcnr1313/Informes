@@ -1,1129 +1,359 @@
 <!DOCTYPE html>
-<html lang="es" class="light">
+<html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Generador Profesional de Informes Técnicos de Ascensores</title>
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-darkMode: 'class',
-theme: {
-extend: {
-colors: {
-brand: {
-50: '#eef2ff',
-100: '#e0e7ff',
-500: '#6366f1',
-600: '#4f46e5',
-700: '#4338ca',
-900: '#312e81',
-950: '#1e1b4b'
-}
-}
-}
-}
-}
-</script>
-<!-- FontAwesome para iconos -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<!-- html2pdf.js para exportación a PDF -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<style>
-@media print {
-body * { visibility: hidden; }
-#printable-report, #printable-report * { visibility: visible; }
-#printable-report {
-position: absolute; left: 0; top: 0; width: 100%;
-box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important;
-}
-.no-print { display: none !important; }
-}
-.transition-all-smooth { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-.glass-card {
-background: rgba(255, 255, 255, 0.85);
-backdrop-filter: blur(16px);
--webkit-backdrop-filter: blur(16px);
-}
-.dark .glass-card {
-background: rgba(15, 23, 42, 0.85);
-}
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.2); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.4); }
-@keyframes pulse-ring {
-0% { transform: scale(0.95); opacity: 0.8; }
-50% { transform: scale(1.15); opacity: 0.4; }
-100% { transform: scale(0.95); opacity: 0.8; }
-}
-.recording-pulse {
-animation: pulse-ring 1.5s infinite ease-in-out;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
+  <title>Maniobras Multimarca</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: #0b1120;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+    .badge-offline {
+      font-size: 0.7rem;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 0;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .container { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #0b1120;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .pin {
+      min-width: 58px;
+      padding: 8px 6px;
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pin.highlight {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+    .pin small { display: block; font-size: 0.65rem; font-weight: 400; color: var(--muted); margin-top: 2px; }
+    .chat-box { display: flex; flex-direction: column; gap: 10px; }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .msg.user { background: var(--accent-dark); align-self: flex-end; max-width: 85%; }
+    .msg.bot { background: #0f172a; border: 1px solid var(--border); align-self: flex-start; width: 100%; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+    .hidden { display: none; }
+    .warn-box {
+      font-size: 0.78rem;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--warn);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+  </style>
 </head>
-<body class="bg-gradient-to-br from-slate-100 via-indigo-50/30 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/40 text-slate-800 dark:text-slate-100 font-sans min-h-screen pb-28 transition-colors duration-500">
-<!-- Notificación Toast Flotante -->
-<div id="toast-notification" class="fixed top-6 right-6 z-50 transform translate-x-full opacity-0 transition-all duration-400 bg-slate-900/95 dark:bg-indigo-950/95 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3.5 text-xs border border-indigo-500/30 backdrop-blur-xl">
-<div class="w-7 h-7 rounded-xl bg-indigo-500/20 flex items-center justify-center shrink-0">
-<i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
-</div>
-<span id="toast-message" class="font-medium tracking-wide">Acción realizada correctamente</span>
-</div>
-<!-- Modal Flotante de Ayuda Técnica -->
-<div id="help-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden animate-fadeIn">
-<div class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200 dark:border-slate-800 space-y-4">
-<div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-<div class="flex items-center gap-2.5">
-<div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm font-bold">
-<i class="fa-solid fa-circle-info"></i>
-</div>
-<h3 id="help-title" class="font-bold text-sm tracking-wide">Ayuda Técnica</h3>
-</div>
-<button type="button" id="btn-close-help" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer">
-<i class="fa-solid fa-xmark text-base"></i>
-</button>
-</div>
-<div class="space-y-3 text-xs text-slate-600 dark:text-slate-300">
-<div>
-<strong class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Función del Componente:</strong>
-<p id="help-func" class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800"></p>
-</div>
-<div>
-<strong class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Afectación / Daño Habitual:</strong>
-<p id="help-damage" class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800"></p>
-</div>
-</div>
-<div class="pt-2 flex justify-end">
-<button type="button" id="btn-close-help-2" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">Entendido</button>
-</div>
-</div>
-</div>
+<body>
 
-<!-- Cabecera principal moderna con efecto glow -->
-<header class="sticky top-0 z-30 glass-card border-b border-slate-200/80 dark:border-slate-800/80 py-4 px-6 shadow-sm transition-all duration-300">
-<div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-<div class="flex items-center gap-3.5">
-<div class="relative group">
-<div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl blur opacity-40 group-hover:opacity-75 transition duration-300"></div>
-<div class="relative bg-indigo-600 dark:bg-indigo-900 p-3 rounded-2xl shadow-md text-white flex items-center justify-center">
-<i class="fa-solid fa-elevator text-xl"></i>
-</div>
-</div>
-<div>
-<h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-indigo-900 via-indigo-700 to-purple-700 dark:from-indigo-300 dark:to-purple-300 bg-clip-text text-transparent">Gestión de Informes Técnicos</h1>
-<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Asistencia avanzada con Dictado por Voz e IA integrada</p>
-</div>
-</div>
-<div class="flex items-center gap-3">
-<button type="button" id="btn-toggle-dark" class="bg-white/80 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 transition cursor-pointer shadow-2xs hover:scale-105 active:scale-95" title="Cambiar modo oscuro/claro">
-<i id="dark-icon" class="fa-solid fa-moon text-sm"></i>
-</button>
-<div class="text-xs bg-white/80 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center gap-2.5 shadow-2xs">
-<i class="fa-regular fa-calendar-days text-indigo-500"></i>
-<span id="header-date" class="font-semibold text-slate-700 dark:text-slate-200">--/--/----</span>
-</div>
-</div>
-</div>
+<header>
+  <h1>⚡ Maniobras Multimarca</h1>
+  <span class="badge-offline">Offline Ready</span>
 </header>
 
-<main class="max-w-7xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-<!-- Panel de Control y Selección (Izquierda) -->
-<section class="lg:col-span-7 glass-card rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 flex flex-col gap-6 transition-all-smooth">
-<div>
-<h2 class="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2.5 mb-1">
-<span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm shadow-2xs">
-<i class="fa-solid fa-pen-to-square"></i>
-</span>
-Datos y Componentes de la Intervención
-</h2>
-<p class="text-xs text-slate-500 dark:text-slate-400 ml-10">Selecciona componentes categorizados, usa plantillas o dicta notas por voz en directo.</p>
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('explorer')">Bornas y Esquema</button>
+  <button class="tab-btn" onclick="switchTab('chat')">Consulta Rápida</button>
 </div>
 
-<!-- Plantillas de Averías Frecuentes -->
-<div class="bg-gradient-to-br from-indigo-50/80 via-purple-50/40 to-white dark:from-indigo-950/40 dark:via-slate-900 dark:to-indigo-950/20 p-4 rounded-2xl border border-indigo-100 dark:border-indigo-900/50 shadow-inner">
-<label class="block text-xs font-bold text-indigo-950 dark:text-indigo-300 uppercase tracking-wider mb-2.5 flex items-center gap-2">
-<i class="fa-solid fa-bolt text-amber-500"></i> Plantillas Rápidas de Averías Frecuentes
-</label>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-<button type="button" class="preset-btn group relative bg-white/90 dark:bg-slate-800/90 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-200 border border-indigo-100 dark:border-indigo-900/60 text-xs py-2 px-3 rounded-xl font-semibold transition-all duration-200 cursor-pointer text-left truncate shadow-2xs hover:shadow-md hover:-translate-y-0.5 flex items-center gap-2" data-preset="rescate">
-<span class="w-2 h-2 rounded-full bg-rose-500 group-hover:bg-white animate-pulse"></span>
-<span class="truncate">🚨 Rescate / Parada</span>
-</button>
-<button type="button" class="preset-btn group relative bg-white/90 dark:bg-slate-800/90 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-200 border border-indigo-100 dark:border-indigo-900/60 text-xs py-2 px-3 rounded-xl font-semibold transition-all duration-200 cursor-pointer text-left truncate shadow-2xs hover:shadow-md hover:-translate-y-0.5 flex items-center gap-2" data-preset="puertas">
-<span class="w-2 h-2 rounded-full bg-amber-500 group-hover:bg-white"></span>
-<span class="truncate">🚪 Avería Puertas</span>
-</button>
-<button type="button" class="preset-btn group relative bg-white/90 dark:bg-slate-800/90 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-200 border border-indigo-100 dark:border-indigo-900/60 text-xs py-2 px-3 rounded-xl font-semibold transition-all duration-200 cursor-pointer text-left truncate shadow-2xs hover:shadow-md hover:-translate-y-0.5 flex items-center gap-2" data-preset="tormenta">
-<span class="w-2 h-2 rounded-full bg-sky-500 group-hover:bg-white"></span>
-<span class="truncate">⚡ Tormenta / Agua</span>
-</button>
-<button type="button" class="preset-btn group relative bg-white/90 dark:bg-slate-800/90 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-200 border border-indigo-100 dark:border-indigo-900/60 text-xs py-2 px-3 rounded-xl font-semibold transition-all duration-200 cursor-pointer text-left truncate shadow-2xs hover:shadow-md hover:-translate-y-0.5 flex items-center gap-2" data-preset="vandalico">
-<span class="w-2 h-2 rounded-full bg-purple-500 group-hover:bg-white"></span>
-<span class="truncate">⚠️ Acto Vandálico</span>
-</button>
-</div>
+<div class="container">
+  <!-- MODO 1: EXPLORADOR -->
+  <div id="tab-explorer">
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="marca">Marca</label>
+          <select id="marca" onchange="cargarModelos()"></select>
+        </div>
+        <div>
+          <label for="modelo">Maniobra / Modelo</label>
+          <select id="modelo" onchange="renderModelo()"></select>
+        </div>
+      </div>
+      <div id="modelo-info"></div>
+    </div>
+
+    <div class="card">
+      <label>Regleta de bornas y seguridades</label>
+      <div id="strip" class="strip"></div>
+      <div class="warn-box">
+        ⚠️ Verifica siempre tensión con polímetro y estado de seguridades antes de realizar pruebas. Retira cualquier puente al finalizar la intervención.
+      </div>
+    </div>
+  </div>
+
+  <!-- MODO 2: CONSULTA RÁPIDA / CHAT -->
+  <div id="tab-chat" class="hidden">
+    <div class="card">
+      <label for="query">Pregunta por marca, modelo, LED o borna</label>
+      <input type="text" id="query" placeholder="Ej: DFC Otis, CMC4 foso, Arca II puertas..." onkeypress="if(event.key==='Enter')buscar()">
+      <button class="btn-primary" onclick="buscar()">Consultar</button>
+      <div class="chips">
+        <span class="chip" onclick="preguntar('Orona Arca II puertas')">Arca II puertas</span>
+        <span class="chip" onclick="preguntar('Thyssen CMC4 foso')">CMC4 foso</span>
+        <span class="chip" onclick="preguntar('Otis Gen2 DFC LED')">Otis DFC</span>
+        <span class="chip" onclick="preguntar('Schindler 3300 seguridades')">Schindler 3300</span>
+      </div>
+    </div>
+    <div id="chat-box" class="chat-box"></div>
+  </div>
 </div>
 
-<!-- Datos Generales -->
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-<div class="space-y-1.5">
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="input-address">Dirección / Comunidad</label>
-<div class="relative">
-<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-<i class="fa-solid fa-location-dot text-indigo-500"></i>
-</span>
-<input type="text" id="input-address" placeholder="Ej: Av. de la Constitución 12" 
-class="w-full pl-10 pr-4 py-3 bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition text-sm text-slate-700 dark:text-slate-200 shadow-inner">
-</div>
-</div>
-<div class="space-y-1.5">
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="input-date">Fecha del Servicio</label>
-<div class="relative">
-<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-<i class="fa-regular fa-calendar text-indigo-500"></i>
-</span>
-<input type="date" id="input-date" 
-class="w-full pl-10 pr-4 py-3 bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition text-sm text-slate-700 dark:text-slate-200 shadow-inner">
-</div>
-</div>
-<div class="space-y-1.5">
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="input-elevator-id">Ascensor</label>
-<div class="relative">
-<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-<i class="fa-solid fa-hashtag text-indigo-500"></i>
-</span>
-<input type="text" id="input-elevator-id" placeholder="Ascensor único o número de ascensor" 
-class="w-full pl-10 pr-4 py-3 bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition text-sm text-slate-700 dark:text-slate-200 shadow-inner">
-</div>
-</div>
-<div class="space-y-1.5">
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="input-status">Estado del Equipo</label>
-<div class="relative">
-<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-<i class="fa-solid fa-circle-waveform-lines text-indigo-500"></i>
-</span>
-<select id="input-status" class="w-full pl-10 pr-4 py-3 bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition text-sm text-slate-700 dark:text-slate-200 shadow-inner appearance-none cursor-pointer">
-<option value="Servicio Normal (Restablecido)">Servicio Normal (Restablecido)</option>
-<option value="Fuera de Servicio">Fuera de Servicio</option>
-<option value="Pendiente de Repuesto / Piezas">Pendiente de Repuesto / Piezas</option>
-</select>
-<span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 pointer-events-none">
-<i class="fa-solid fa-chevron-down text-xs"></i>
-</span>
-</div>
-</div>
-</div>
-<hr class="border-slate-200/60 dark:border-slate-800">
-
-<!-- Opciones Categorizadas con icono 'i' interactivo flotante -->
-<div>
-<label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5 block">Componentes y Causas (Categorizados)</label>
-<div id="options-container" class="space-y-4 max-h-56 overflow-y-auto p-4 bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl shadow-inner">
-<!-- Generado dinámicamente -->
-</div>
-</div>
-
-<!-- Entrada personalizada con Dictado por Voz -->
-<div class="space-y-1.5">
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="custom-input">Añadir elemento o nota personalizada</label>
-<div class="flex gap-2">
-<div class="relative flex-1">
-<input type="text" id="custom-input" placeholder="Ej: Holgura en rodamiento o pulsa el micrófono..." 
-class="w-full pl-4 pr-10 py-2.5 bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition text-sm text-slate-700 dark:text-slate-200 shadow-inner">
-<button type="button" id="btn-voice-dictation" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-indigo-600 transition cursor-pointer" title="Dictar por voz">
-<i id="voice-icon" class="fa-solid fa-microphone text-sm"></i>
-</button>
-</div>
-<button type="button" id="btn-add-custom" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition shadow-md shadow-indigo-600/30 flex items-center gap-1.5 shrink-0 cursor-pointer">
-<i class="fa-solid fa-plus"></i> Añadir
-</button>
-</div>
-<p id="voice-status-text" class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold hidden animate-pulse pl-1">🎙️ Escuchando voz... Habla ahora.</p>
-</div>
-<hr class="border-slate-200/60 dark:border-slate-800">
-
-<!-- Sección Opcional: Presupuesto / Mano de Obra -->
-<div class="bg-slate-50/80 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-<div class="flex items-center justify-between">
-<label class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-<span class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">
-<i class="fa-solid fa-calculator"></i>
-</span>
-Incluir Presupuesto / Parte de Trabajo
-</label>
-<label class="relative inline-flex items-center cursor-pointer">
-<input type="checkbox" id="check-budget" class="sr-only peer">
-<div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
-</label>
-</div>
-<div id="budget-fields" class="grid grid-cols-3 gap-3 pt-2 hidden animate-fadeIn">
-<div class="space-y-1">
-<label class="block text-[10px] uppercase font-bold text-slate-400">Horas Trabajo</label>
-<input type="number" id="input-hours" value="1" min="0" step="0.5" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 shadow-2xs">
-</div>
-<div class="space-y-1">
-<label class="block text-[10px] uppercase font-bold text-slate-400">Materiales (€)</label>
-<input type="number" id="input-materials" value="0" min="0" step="1" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 shadow-2xs">
-</div>
-<div class="space-y-1">
-<label class="block text-[10px] uppercase font-bold text-slate-400">Precio Hora (€)</label>
-<input type="number" id="input-hourly-rate" value="45" min="0" step="1" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 shadow-2xs">
-</div>
-</div>
-</div>
-
-<!-- Subida de Fotos -->
-<div class="space-y-2">
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Adjuntar Fotografías</label>
-<label class="flex items-center justify-center gap-2.5 px-4 py-3 bg-slate-50/80 dark:bg-slate-800/80 hover:bg-indigo-50/50 dark:hover:bg-slate-700 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-indigo-400 rounded-2xl cursor-pointer text-xs font-semibold text-slate-600 dark:text-slate-300 transition group">
-<div class="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:scale-110 transition">
-<i class="fa-solid fa-camera"></i>
-</div>
-<span>Seleccionar Imágenes o Arrastrar</span>
-<input type="file" id="input-photos" accept="image/*" multiple class="hidden">
-</label>
-<div id="photos-preview-container" class="flex flex-wrap gap-2.5 mt-3 empty:hidden"></div>
-</div>
-
-<button type="button" id="btn-reset" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/30 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 py-3 rounded-2xl text-xs font-bold transition uppercase tracking-wider mt-1 cursor-pointer border border-transparent shadow-2xs flex items-center justify-center gap-2">
-<i class="fa-solid fa-rotate-right"></i> Reiniciar Todo el Formulario
-</button>
-</section>
-
-<!-- Panel de Acciones y Generación (Derecha) -->
-<section class="lg:col-span-5 flex flex-col gap-6">
-<div class="glass-card rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 flex-1 flex flex-col justify-between transition-all-smooth">
-<div class="space-y-5">
-<div class="flex justify-between items-center border-b border-slate-200/60 dark:border-slate-800 pb-4">
-<h2 class="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
-<span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm shadow-2xs">
-<i class="fa-solid fa-wand-magic-sparkles"></i>
-</span>
-Estado del Informe
-</h2>
-<span class="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold px-3 py-1.5 rounded-full border border-emerald-500/20 flex items-center gap-1.5 shadow-2xs">
-<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Listo para emitir
-</span>
-</div>
-<div class="bg-gradient-to-br from-slate-50/80 to-indigo-50/20 dark:from-slate-800/40 dark:to-indigo-950/20 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800 space-y-3 text-xs shadow-inner">
-<div class="flex justify-between items-center">
-<span class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">Comunidad:</span>
-<span id="summary-address" class="font-semibold text-slate-700 dark:text-slate-200 italic truncate max-w-[200px]">Sin especificar</span>
-</div>
-<div class="flex justify-between items-center">
-<span class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">Fecha:</span>
-<span id="summary-date" class="font-semibold text-slate-700 dark:text-slate-200">--/--/----</span>
-</div>
-<div class="flex justify-between items-center">
-<span class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">Elementos:</span>
-<span id="summary-count" class="font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded-md border border-indigo-100 dark:border-indigo-900">0 elementos</span>
-</div>
-<div class="flex justify-between items-center">
-<span class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">Fotografías:</span>
-<span id="summary-photos-count" class="font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded-md border border-indigo-100 dark:border-indigo-900">0 fotos</span>
-</div>
-</div>
-<!-- Configuración de Envío Rápido -->
-<div class="bg-slate-50/80 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 space-y-3 shadow-2xs">
-<label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-<i class="fa-solid fa-paper-plane text-indigo-500"></i> Destinos para Envío Rápido
-</label>
-<div class="space-y-2">
-<div>
-<label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Teléfono WhatsApp (con prefijo)</label>
-<input type="text" id="input-whatsapp" placeholder="Ej: 34600000000" 
-class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 shadow-2xs">
-</div>
-<div>
-<label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Correo Electrónico Destino</label>
-<input type="email" id="input-email" placeholder="Ej: administrador@finca.com" 
-class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 shadow-2xs">
-</div>
-</div>
-</div>
-</div>
-<!-- Botones Principales -->
-<div class="mt-8 pt-6 border-t border-slate-200/60 dark:border-slate-800 space-y-3">
-<button type="button" id="btn-open-preview" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-indigo-600/30 transition-all duration-300 flex items-center justify-center gap-2.5 text-sm cursor-pointer hover:scale-[1.02] active:scale-95">
-<i class="fa-solid fa-eye text-base"></i> Ver Vista Previa del Informe
-</button>
-<div class="grid grid-cols-2 gap-2.5">
-<button type="button" id="btn-download-word" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-2 text-xs cursor-pointer hover:scale-[1.02] active:scale-95">
-<i class="fa-solid fa-file-word text-sm"></i> Descargar Word
-</button>
-<button type="button" id="btn-download-pdf" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-md shadow-rose-600/25 transition flex items-center justify-center gap-2 text-xs cursor-pointer hover:scale-[1.02] active:scale-95">
-<i class="fa-solid fa-file-pdf text-sm"></i> Descargar PDF
-</button>
-</div>
-<div class="grid grid-cols-2 gap-2.5 pt-1">
-<button type="button" id="btn-send-whatsapp" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-md shadow-emerald-600/25 transition flex items-center justify-center gap-2 text-xs cursor-pointer hover:scale-[1.02] active:scale-95">
-<i class="fa-brands fa-whatsapp text-sm"></i> Enviar WhatsApp
-</button>
-<button type="button" id="btn-send-email" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-md shadow-sky-600/25 transition flex items-center justify-center gap-2 text-xs cursor-pointer hover:scale-[1.02] active:scale-95">
-<i class="fa-solid fa-envelope text-sm"></i> Enviar Email
-</button>
-</div>
-</div>
-</div>
-<!-- Historial de Borradores -->
-<div class="glass-card rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 transition-all-smooth">
-<div class="flex justify-between items-center mb-3.5">
-<h3 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-<i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> Informes Recientes Guardados
-</h3>
-<button type="button" id="btn-save-draft" class="text-[11px] bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-xl font-bold hover:bg-indigo-100 transition cursor-pointer border border-indigo-100 dark:border-indigo-900">
-<i class="fa-solid fa-bookmark mr-1"></i> Guardar Borrador
-</button>
-</div>
-<div id="history-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
-<p class="text-xs text-slate-400 italic">No hay informes guardados recientemente.</p>
-</div>
-</div>
-</section>
-</main>
-
-<!-- Barra de Acciones Flotante Móvil -->
-<div class="fixed bottom-0 left-0 right-0 glass-card border-t border-slate-200 dark:border-slate-800 p-3.5 lg:hidden z-40 flex items-center justify-around shadow-2xl backdrop-blur-2xl">
-<button type="button" id="mobile-btn-preview" class="bg-indigo-600 text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-600/30">
-<i class="fa-solid fa-eye"></i> Vista Previa
-</button>
-<button type="button" id="mobile-btn-pdf" class="bg-rose-600 text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-rose-600/30">
-<i class="fa-solid fa-file-pdf"></i> PDF
-</button>
-<button type="button" id="mobile-btn-whatsapp" class="bg-emerald-600 text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/30">
-<i class="fa-brands fa-whatsapp"></i> WhatsApp
-</button>
-</div>
-
-<!-- MODAL DE VISTA PREVIA DETALLADA -->
-<div id="preview-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 sm:p-6 hidden animate-fadeIn">
-<div class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
-<!-- Cabecera del Modal -->
-<div class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-purple-950 text-white px-6 py-4.5 flex justify-between items-center shadow-md">
-<div class="flex items-center gap-3">
-<div class="w-8 h-8 rounded-xl bg-indigo-800/80 flex items-center justify-center text-indigo-300">
-<i class="fa-solid fa-elevator"></i>
-</div>
-<div>
-<h3 class="font-bold text-sm tracking-wide">Vista Previa Oficial del Informe Técnico</h3>
-<p class="text-[10px] text-indigo-300">Documento listo para impresión o exportación digital</p>
-</div>
-</div>
-<button type="button" id="btn-close-modal" class="bg-white/10 hover:bg-white/20 text-white w-9 h-9 rounded-xl transition flex items-center justify-center cursor-pointer">
-<i class="fa-solid fa-xmark text-lg"></i>
-</button>
-</div>
-
-<!-- Cuerpo Imprimible / Exportable -->
-<div id="printable-report" class="p-8 sm:p-12 overflow-y-auto space-y-8 bg-white text-slate-800 flex-1">
-<!-- Cabecera Documento -->
-<div class="border-b-2 border-indigo-950/10 pb-6 flex justify-between items-center">
-<div class="flex items-center gap-4">
-<div class="w-16 h-16 bg-indigo-900 rounded-2xl flex items-center justify-center text-white text-2xl shadow-sm">
-<i class="fa-solid fa-elevator"></i>
-</div>
-<div>
-<h2 class="text-xl font-extrabold text-indigo-950 uppercase tracking-tight">Informe Técnico de Mantenimiento</h2>
-<p class="text-xs font-medium text-slate-500">Servicio Oficial de Asistencia Técnica en Aparatos Elevadores</p>
-</div>
-</div>
-<div class="text-right">
-<img src="logo.jpeg" alt="Logo Empresa" class="h-16 w-auto max-w-[120px] object-contain ml-auto rounded-xl shadow-xs" onerror="this.style.display='none'">
-</div>
-</div>
-
-<!-- Datos Comunidad y Estado -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-<div>
-<span class="block font-bold text-slate-400 uppercase text-[10px] tracking-wider mb-1">Comunidad:</span>
-<span id="modal-address" class="font-bold text-slate-800 text-xs italic">Sin especificar</span>
-</div>
-<div>
-<span class="block font-bold text-slate-400 uppercase text-[10px] tracking-wider mb-1">Ascensor:</span>
-<span id="modal-elevator-id" class="font-bold text-slate-800 text-xs">--</span>
-</div>
-<div>
-<span class="block font-bold text-slate-400 uppercase text-[10px] tracking-wider mb-1">Fecha y Estado:</span>
-<span id="modal-date-status" class="font-bold text-indigo-700 text-xs">--/--/----</span>
-</div>
-</div>
-
-<!-- Redacción Generada Extensa y Profesional -->
-<div class="space-y-4">
-<h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider border-b border-indigo-100 pb-2 flex items-center gap-2">
-<i class="fa-solid fa-stethoscope text-indigo-600"></i> 1. Inspección Instrumental y Verificación de Subsistemas
-</h4>
-<div id="report-section-1" class="text-xs text-slate-700 leading-relaxed bg-white p-2 space-y-3"></div>
-</div>
-
-<div class="space-y-4">
-<h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider border-b border-indigo-100 pb-2 flex items-center gap-2">
-<i class="fa-solid fa-microchip text-indigo-600"></i> 2. Análisis Técnico Exhaustivo de la Anomalía y Diagnóstico
-</h4>
-<div id="report-section-2" class="text-xs text-slate-700 leading-relaxed bg-white p-2 space-y-3"></div>
-</div>
-
-<div class="space-y-4">
-<h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider border-b border-indigo-100 pb-2 flex items-center gap-2">
-<i class="fa-solid fa-screwdriver-wrench text-indigo-600"></i> 3. Acciones Correctoras, Criterios Normativos y Calibración
-</h4>
-<div id="report-section-3" class="text-xs text-slate-700 leading-relaxed bg-white p-2 space-y-3"></div>
-</div>
-
-<div class="space-y-4">
-<h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider border-b border-indigo-100 pb-2 flex items-center gap-2">
-<i class="fa-solid fa-square-check text-indigo-600"></i> 4. Dictamen Final y Garantía Operativa del Equipo
-</h4>
-<div id="report-section-4" class="text-xs text-slate-700 leading-relaxed bg-white p-2 space-y-3"></div>
-</div>
-
-<!-- Sección de Presupuesto (Si está activo) -->
-<div id="report-budget-section" class="space-y-4 hidden">
-<h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider border-b border-indigo-100 pb-2 flex items-center gap-2">
-<i class="fa-solid fa-file-invoice-dollar text-indigo-600"></i> 5. Desglose Económico de Intervención / Presupuesto
-</h4>
-<div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 text-xs space-y-2.5">
-<div class="flex justify-between"><span>Mano de obra (<span id="bud-hours">0</span>h):</span> <span id="bud-cost-labor" class="font-bold">0.00 €</span></div>
-<div class="flex justify-between"><span>Materiales y repuestos:</span> <span id="bud-cost-materials" class="font-bold">0.00 €</span></div>
-<div class="flex justify-between border-t border-slate-200 pt-3 font-extrabold text-indigo-950 text-sm"><span>TOTAL PRESUPUESTO:</span> <span id="bud-total">0.00 €</span></div>
-</div>
-</div>
-
-<!-- Sección de Fotos -->
-<div id="report-photos-section" class="space-y-4 hidden">
-<h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider border-b border-indigo-100 pb-2 flex items-center gap-2">
-<i class="fa-solid fa-images text-indigo-600"></i> Registro Fotográfico de la Intervención
-</h4>
-<div id="report-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2"></div>
-</div>
-
-<!-- Pie de Documento -->
-<div class="pt-10 border-t border-slate-200 text-xs text-slate-500 flex flex-col items-center justify-center gap-3 mt-10 text-center">
-<img src="logo.jpeg" alt="Logo Empresa" class="h-12 w-auto max-w-[100px] object-contain rounded-lg shadow-xs my-1" onerror="this.style.display='none'">
-<p class="text-[10px] text-slate-400 mt-0.5">Documento emitido por técnico especialista conforme a la normativa de seguridad aplicable en aparatos elevadores</p>
-</div>
-</div>
-
-<!-- Footer Modal -->
-<div class="bg-slate-100 dark:bg-slate-900 px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3">
-<button type="button" id="btn-close-modal-2" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-700 dark:text-slate-300 px-5 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer">
-Cerrar Vista
-</button>
-<button type="button" id="btn-modal-download-pdf" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-md shadow-rose-600/30">
-<i class="fa-solid fa-file-pdf"></i> Descargar PDF Oficial
-</button>
-</div>
-</div>
-</div>
-
-<!-- Script de Lógica -->
 <script>
-const categorizedOptions = {
-"Maniobra y Electrónica": ["transformador", "variador maniobra", "variador de puertas", "placa en corto", "módulo ipm", "IGBT", "m1", "e1", "clt"],
-"Seguridades y Mecánica": ["limitador", "micros", "cuñas", "rozaderas", "deslizaderas cabina", "poleas cabina"],
-"Puertas y Accesos": ["puertas de cabina", "puertas exteriores", "fotocelula", "pulsador", "mirilla", "botonera", "dor123", "dor124"],
-"Causas Externas / Medioambientales": ["ha filtrado agua", "por tormenta", "por golpe", "por mal uso", "por sobrecargar el ascensor", "acto vandálico", "lluvia", "inundación"]
-};
-const detailedKnowledgeBase = {
-"transformador": {
-func: "Suministrar y aislar los niveles de baja tensión requeridos para la maniobra y circuitos auxiliares de seguridad.",
-damage: "Inestabilidad en las tensiones secundarias, provocando reinicios inesperados en la placa base y fallos intermitentes en relés."
-},
-"limitador": {
-func: "Controlar mecánicamente la velocidad máxima admisible de la cabina y activar el sistema de paracaídas en caso de exceso.",
-damage: "Disparo intempestivo del sistema de emergencia o pérdida de sincronismo en los contactos eléctricos de parada."
-},
-"micros": {
-func: "Detectar la posición física exacta de elementos críticos (puertas, levas, seguridades) para cerrar el circuito de seguridad.",
-damage: "Aperturas indebidas de la cadena de seguridades, bloqueando el ascensor en pleno trayecto."
-},
-"cuñas": {
-func: "Frenar y retener mecánicamente la cabina sobre las guías ante una situación de velocidad descontrolada.",
-damage: "Desgaste severo en las superficies de fricción o marcas profundas en las guías del hueco."
-},
-"rozaderas": {
-func: "Guiar el desplazamiento suave de la cabina y el contrapeso a lo largo de las guías verticales.",
-damage: "Holguras mecánicas excesivas que generan fuertes vibraciones, ruidos molestos y desgaste irregular."
-},
-"variador maniobra": {
-func: "Gestionar el perfil de velocidad, aceleración y deceleración del motor principal de tracción.",
-damage: "Paradas bruscas, tirones en el arranque y errores de nivelación en planta."
-},
-"variador de puertas": {
-func: "Controlar el apertura y cierre suave y seguro de las puertas automáticas.",
-damage: "Rebotes constantes, bloqueo en el operador o fallos en la inversión por seguridad."
-},
-"placa en corto": {
-func: "Procesar las señales lógicas y de llamada de todo el sistema de control del ascensor.",
-damage: "Interrupción total del servicio y daño irreversible en pistas de circuitos impresos por sobreintensidad."
-},
-"fotocelula": {
-func: "Detectar la presencia de pasajeros en el vano de la puerta para evitar atrapamientos.",
-damage: "Incapacidad para reabrir puertas ante obstáculos, con riesgo de impacto a usuarios."
-},
-"ha filtrado agua": {
-func: "Mantener el foso y los componentes eléctricos libres de humedad para prevenir derivaciones.",
-damage: "Oxidación de contactos en interruptores de foso y posibles cortocircuitos en líneas de seguridad."
-},
-"por tormenta": {
-func: "Proteger el sistema electrónico frente a sobretensiones transitorias y descargas atmosféricas.",
-damage: "Daños en fuentes de alimentación, tarjetas de maniobra y componentes semiconductores sensibles."
-},
-"acto vandálico": {
-func: "Preservar la integridad física de los elementos expuestos a manipulación externa en cabina y accesos.",
-damage: "Daños intencionados en botoneras, pulsadores o puertas que impiden el normal funcionamiento y seguridad del equipo."
-}
-};
-const presetsData = {
-"rescate": ["limitador", "micros", "cuñas"],
-"puertas": ["variador de puertas", "puertas de cabina", "fotocelula"],
-"tormenta": ["transformador", "placa en corto", "por tormenta"],
-"vandalico": ["acto vandálico", "pulsador", "botonera"]
-};
-let selectedIngredients = [];
-let uploadedPhotos = [];
+// BASE DE DATOS (Aquí puedes ir añadiendo más marcas y modelos)
+const DB = [
+  {
+    marca: "Orona",
+    modelo: "Arca II",
+    tension: "230V AC / 110V DC según versión",
+    notas: "Comprobar LEDs de la placa CPU / maniobra. Los conectores de seguridades suelen ir identificados por conector.",
+    bornas: [
+      { id: "SEG-1", desc: "Común seguridades", highlight: false },
+      { id: "FOSO", desc: "Stop foso / paracaídas", highlight: true },
+      { id: "PRES", desc: "Puertas exteriores (presencia)", highlight: true },
+      { id: "CERR", desc: "Cerrojos exteriores", highlight: true },
+      { id: "CAB", desc: "Puerta cabina", highlight: false }
+    ],
+    leds: "Verificar LEDs de serie de seguridades, presencia y cerrojos en placa."
+  },
+  {
+    marca: "ThyssenKrupp",
+    modelo: "CMC4 / CMC4+",
+    tension: "110V AC / DC seguridades",
+    notas: "Revisar bornas de la serie de seguridades en placa de maniobra y caja de inspección.",
+    bornas: [
+      { id: "X1-1", desc: "Entrada serie general", highlight: false },
+      { id: "FOSO", desc: "Stop foso / tensor", highlight: true },
+      { id: "P.EXT", desc: "Presencia puertas ext.", highlight: true },
+      { id: "CERR", desc: "Cerrojos puertas ext.", highlight: true },
+      { id: "P.CAB", desc: "Contacto puerta cabina", highlight: false }
+    ],
+    leds: "LED de seguridades (S1/S2/S3 según placa). Comprobar estado de seguridades en consola."
+  },
+  {
+    marca: "Otis",
+    modelo: "Gen2 / LCB II",
+    tension: "110V AC seguridades",
+    notas: "Comprobar LEDs de estado en placa LCB II / TCBC.",
+    bornas: [
+      { id: "PES", desc: "Stop foso / emergencia", highlight: true },
+      { id: "DW", desc: "Door open (presencia ext.)", highlight: true },
+      { id: "DFC", desc: "Door fully closed (cerrojos)", highlight: true },
+      { id: "ES", desc: "Emergency Stop cabina", highlight: false },
+      { id: "INS", desc: "Inspección", highlight: false }
+    ],
+    leds: "DW encendido = puertas exteriores cerradas. DFC encendido = cerrojos y puerta cabina cerrados."
+  },
+  {
+    marca: "Schindler",
+    modelo: "3300 (SC01)",
+    tension: "24V / 110V según circuito",
+    notas: "Revisar nodo de seguridades y estado en display SMLCD.",
+    bornas: [
+      { id: "JH", desc: "Stop foso / hueco", highlight: true },
+      { id: "KTS", desc: "Presencia puertas ext.", highlight: true },
+      { id: "KTC", desc: "Puerta cabina", highlight: false },
+      { id: "KTV", desc: "Cerrojos", highlight: true }
+    ],
+    leds: "LEDs de seguridad en placa principal. Consultar códigos en SMLCD."
+  }
+];
 
-// Referencias DOM
-const optionsContainer = document.getElementById('options-container');
-const inputAddress = document.getElementById('input-address');
-const inputDate = document.getElementById('input-date');
-const inputElevatorId = document.getElementById('input-elevator-id');
-const inputStatus = document.getElementById('input-status');
-const inputWhatsapp = document.getElementById('input-whatsapp');
-const inputEmail = document.getElementById('input-email');
-const headerDate = document.getElementById('header-date');
-const customInput = document.getElementById('custom-input');
-const btnAddCustom = document.getElementById('btn-add-custom');
-const btnReset = document.getElementById('btn-reset');
-const checkBudget = document.getElementById('check-budget');
-const budgetFields = document.getElementById('budget-fields');
-const inputHours = document.getElementById('input-hours');
-const inputMaterials = document.getElementById('input-materials');
-const inputHourlyRate = document.getElementById('input-hourly-rate');
-const btnOpenPreview = document.getElementById('btn-open-preview');
-const previewModal = document.getElementById('preview-modal');
-const btnCloseModal = document.getElementById('btn-close-modal');
-const btnCloseModal2 = document.getElementById('btn-close-modal-2');
-const inputPhotos = document.getElementById('input-photos');
-const photosPreviewContainer = document.getElementById('photos-preview-container');
-const summaryAddress = document.getElementById('summary-address');
-const summaryDate = document.getElementById('summary-date');
-const summaryCount = document.getElementById('summary-count');
-const summaryPhotosCount = document.getElementById('summary-photos-count');
-const modalAddress = document.getElementById('modal-address');
-const modalElevatorId = document.getElementById('modal-elevator-id');
-const modalDateStatus = document.getElementById('modal-date-status');
-const reportSection1 = document.getElementById('report-section-1');
-const reportSection2 = document.getElementById('report-section-2');
-const reportSection3 = document.getElementById('report-section-3');
-const reportSection4 = document.getElementById('report-section-4');
-const reportBudgetSection = document.getElementById('report-budget-section');
-const reportPhotosSection = document.getElementById('report-photos-section');
-const reportPhotosGrid = document.getElementById('report-photos-grid');
-const btnDownloadWord = document.getElementById('btn-download-word');
-const btnDownloadPdf = document.getElementById('btn-download-pdf');
-const btnModalDownloadPdf = document.getElementById('btn-modal-download-pdf');
-const btnSendWhatsapp = document.getElementById('btn-send-whatsapp');
-const btnSendEmail = document.getElementById('btn-send-email');
-const mobileBtnPreview = document.getElementById('mobile-btn-preview');
-const mobileBtnPdf = document.getElementById('mobile-btn-pdf');
-const mobileBtnWhatsapp = document.getElementById('mobile-btn-whatsapp');
-const btnToggleDark = document.getElementById('btn-toggle-dark');
-const darkIcon = document.getElementById('dark-icon');
-const btnVoiceDictation = document.getElementById('btn-voice-dictation');
-const voiceIcon = document.getElementById('voice-icon');
-const voiceStatusText = document.getElementById('voice-status-text');
-
-// Modal de Ayuda
-const helpModal = document.getElementById('help-modal');
-const helpTitle = document.getElementById('help-title');
-const helpFunc = document.getElementById('help-func');
-const helpDamage = document.getElementById('help-damage');
-const btnCloseHelp = document.getElementById('btn-close-help');
-const btnCloseHelp2 = document.getElementById('btn-close-help-2');
-
-function initApp() {
-const today = new Date().toISOString().split('T')[0];
-inputDate.value = today;
-if (localStorage.getItem('saved_address')) inputAddress.value = localStorage.getItem('saved_address');
-if (localStorage.getItem('saved_elevator_id')) inputElevatorId.value = localStorage.getItem('saved_elevator_id');
-if (localStorage.getItem('saved_whatsapp')) inputWhatsapp.value = localStorage.getItem('saved_whatsapp');
-if (localStorage.getItem('saved_email')) inputEmail.value = localStorage.getItem('saved_email');
-if (localStorage.getItem('dark_mode') === 'true') {
-document.documentElement.classList.add('dark');
-darkIcon.className = 'fa-solid fa-sun text-sm';
-}
-updateDateDisplay();
-renderOptions();
-updateSummary();
-renderHistoryList();
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (tab === 'explorer' && i === 0) || (tab === 'chat' && i === 1));
+  });
+  document.getElementById('tab-explorer').classList.toggle('hidden', tab !== 'explorer');
+  document.getElementById('tab-chat').classList.toggle('hidden', tab !== 'chat');
 }
 
-function showToast(message, type = 'success') {
-const toast = document.getElementById('toast-notification');
-const msg = document.getElementById('toast-message');
-const icon = document.getElementById('toast-icon');
-msg.textContent = message;
-icon.className = type === 'success' ? 'fa-solid fa-circle-check text-emerald-400 text-sm' : 'fa-solid fa-triangle-exclamation text-amber-400 text-sm';
-toast.classList.remove('translate-x-full', 'opacity-0');
-setTimeout(() => {
-toast.classList.add('translate-x-full', 'opacity-0');
-}, 3000);
+function init() {
+  const marcas = [...new Set(DB.map(x => x.marca))];
+  const selMarca = document.getElementById('marca');
+  selMarca.innerHTML = marcas.map(m => `<option value="${m}">${m}</option>`).join('');
+  cargarModelos();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 }
 
-btnToggleDark.addEventListener('click', () => {
-document.documentElement.classList.toggle('dark');
-const isDark = document.documentElement.classList.contains('dark');
-localStorage.setItem('dark_mode', isDark);
-darkIcon.className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
-});
-
-let recognition = null;
-if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-recognition = new SpeechRecognition();
-recognition.lang = 'es-ES';
-recognition.continuous = false;
-recognition.interimResults = true;
-recognition.onstart = () => {
-voiceIcon.className = 'fa-solid fa-microphone text-sm text-rose-500 animate-bounce';
-btnVoiceDictation.classList.add('recording-pulse');
-voiceStatusText.classList.remove('hidden');
-};
-recognition.onresult = (event) => {
-const transcript = event.results[0][0].transcript;
-customInput.value = transcript;
-};
-recognition.onerror = (event) => {
-stopVoiceRecognition();
-showToast('Error en el dictado por voz', 'warning');
-};
-recognition.onend = () => {
-stopVoiceRecognition();
-};
+function cargarModelos() {
+  const m = document.getElementById('marca').value;
+  const modelos = DB.filter(x => x.marca === m);
+  document.getElementById('modelo').innerHTML = modelos.map(x => `<option value="${x.modelo}">${x.modelo}</option>`).join('');
+  renderModelo();
 }
 
-function stopVoiceRecognition() {
-voiceIcon.className = 'fa-solid fa-microphone text-sm';
-btnVoiceDictation.classList.remove('recording-pulse');
-voiceStatusText.classList.add('hidden');
+function renderModelo() {
+  const m = document.getElementById('marca').value;
+  const mod = document.getElementById('modelo').value;
+  const item = DB.find(x => x.marca === m && x.modelo === mod);
+  if (!item) return;
+
+  document.getElementById('modelo-info').innerHTML = `
+    <div style="margin-top:8px;">
+      <span class="tag">⚡ ${item.tension}</span>
+      <p style="font-size:0.85rem; margin:6px 0;"><strong>LEDs:</strong> ${item.leds}</p>
+      <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 0;">${item.notas}</p>
+    </div>
+  `;
+
+  document.getElementById('strip').innerHTML = item.bornas.map(b => `
+    <div class="pin ${b.highlight ? 'highlight' : ''}">
+      ${b.id}
+      <small>${b.desc}</small>
+    </div>
+  `).join('');
 }
 
-btnVoiceDictation.addEventListener('click', () => {
-if (!recognition) {
-alert('Tu navegador no soporta el dictado por voz. Prueba utilizando Google Chrome.');
-return;
-}
-try {
-recognition.start();
-} catch (e) {
-recognition.stop();
-}
-});
-
-checkBudget.addEventListener('change', () => {
-budgetFields.classList.toggle('hidden', !checkBudget.checked);
-});
-
-document.querySelectorAll('.preset-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-const key = btn.getAttribute('data-preset');
-const items = presetsData[key];
-if (items) {
-items.forEach(i => {
-if (!selectedIngredients.includes(i)) selectedIngredients.push(i);
-});
-renderOptions();
-updateSummary();
-showToast('Plantilla aplicada correctamente');
-}
-});
-});
-
-function saveToStorage() {
-localStorage.setItem('saved_address', inputAddress.value);
-localStorage.setItem('saved_elevator_id', inputElevatorId.value);
-localStorage.setItem('saved_whatsapp', inputWhatsapp.value);
-localStorage.setItem('saved_email', inputEmail.value);
+function preguntar(txt) {
+  document.getElementById('query').value = txt;
+  buscar();
 }
 
-function updateDateDisplay() {
-const val = inputDate.value;
-if (val) {
-const parts = val.split('-');
-const formatted = `${parts[2]}/${parts[1]}/${parts[0]}`;
-headerDate.textContent = formatted;
-summaryDate.textContent = formatted;
-}
-}
+function buscar() {
+  const q = document.getElementById('query').value.trim();
+  if (!q) return;
+  const chat = document.getElementById('chat-box');
+  chat.innerHTML += `<div class="msg user">${q}</div>`;
 
-function renderOptions() {
-optionsContainer.innerHTML = '';
-for (const [category, items] of Object.entries(categorizedOptions)) {
-const catDiv = document.createElement('div');
-catDiv.innerHTML = `<p class="text-[10px] font-extrabold text-indigo-900 dark:text-indigo-400 uppercase tracking-wider mb-2">${category}</p>`;
-const flexDiv = document.createElement('div');
-flexDiv.className = 'flex flex-wrap gap-2 mb-2.5';
-items.forEach(opt => {
-const isSelected = selectedIngredients.includes(opt);
-const wrapper = document.createElement('div');
-wrapper.className = 'inline-flex items-center';
+  const terms = q.toLowerCase().split(/\s+/);
+  const matches = DB.filter(item => {
+    const blob = JSON.stringify(item).toLowerCase();
+    return terms.some(t => t.length > 2 && blob.includes(t));
+  });
 
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = `px-3 py-1.5 rounded-l-xl text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 border cursor-pointer shadow-2xs hover:scale-105 active:scale-95 ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/30 ring-2 ring-indigo-400/30' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}`;
-const displayOpt = opt.charAt(0).toUpperCase() + opt.slice(1);
-btn.innerHTML = `<span>${displayOpt}</span> ${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : '<i class="fa-solid fa-plus text-[10px] text-slate-400"></i>'}`;
-btn.addEventListener('click', (e) => {
-e.preventDefault();
-toggleOption(opt);
-});
-
-const infoBtn = document.createElement('button');
-infoBtn.type = 'button';
-infoBtn.className = `px-2 py-1.5 rounded-r-xl text-xs border-y border-r transition-all cursor-pointer flex items-center justify-center ${isSelected ? 'bg-indigo-700 text-indigo-200 border-indigo-600' : 'bg-slate-100 dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-600'}`;
-infoBtn.innerHTML = `<i class="fa-solid fa-info text-[10px]"></i>`;
-infoBtn.title = "Ver información técnica";
-infoBtn.addEventListener('click', (e) => {
-e.stopPropagation();
-const info = detailedKnowledgeBase[opt] || {
-func: "Garantizar la correcta transmisión de señales o soporte estructural en el sistema del ascensor.",
-damage: "Comportamiento anómalo o interrupción del servicio que requiere comprobación técnica."
-};
-helpTitle.textContent = `Información: ${displayOpt}`;
-helpFunc.textContent = info.func;
-helpDamage.textContent = info.damage;
-helpModal.classList.remove('hidden');
-});
-
-wrapper.appendChild(btn);
-wrapper.appendChild(infoBtn);
-flexDiv.appendChild(wrapper);
-});
-catDiv.appendChild(flexDiv);
-optionsContainer.appendChild(catDiv);
-}
+  if (matches.length === 0) {
+    chat.innerHTML += `<div class="msg bot">No encontré coincidencias exactas para "<strong>${q}</strong>". Prueba con la marca (Otis, Orona, ThyssenKrupp, Schindler) o el nombre del LED/borna.</div>`;
+  } else {
+    matches.forEach(item => {
+      const bornasTxt = item.bornas.map(b => `• <b>${b.id}</b>: ${b.desc}`).join('\n');
+      chat.innerHTML += `<div class="msg bot"><strong>${item.marca} — ${item.modelo}</strong>\n⚡ Tensión: ${item.tension}\n💡 LEDs: ${item.leds}\n\n<b>Bornas principales:</b>\n${bornasTxt}</div>`;
+    });
+  }
+  document.getElementById('query').value = '';
 }
 
-const closeHelpModal = () => helpModal.classList.add('hidden');
-btnCloseHelp.addEventListener('click', closeHelpModal);
-btnCloseHelp2.addEventListener('click', closeHelpModal);
-
-function toggleOption(item) {
-const index = selectedIngredients.indexOf(item);
-if (index > -1) {
-selectedIngredients.splice(index, 1);
-} else {
-selectedIngredients.push(item);
-}
-renderOptions();
-updateSummary();
-}
-
-function updateSummary() {
-const addr = inputAddress.value.trim();
-summaryAddress.textContent = addr ? addr : 'Sin especificar';
-summaryAddress.classList.toggle('italic', !addr);
-summaryCount.textContent = `${selectedIngredients.length} elementos`;
-summaryPhotosCount.textContent = `${uploadedPhotos.length} fotos`;
-saveToStorage();
-}
-
-document.getElementById('btn-save-draft').addEventListener('click', () => {
-const addr = inputAddress.value.trim() || 'Comunidad sin nombre';
-const history = JSON.parse(localStorage.getItem('report_history') || '[]');
-history.unshift({
-address: addr,
-date: summaryDate.textContent,
-elevator: inputElevatorId.value,
-elements: [...selectedIngredients],
-timestamp: new Date().toLocaleTimeString()
-});
-if (history.length > 5) history.pop();
-localStorage.setItem('report_history', JSON.stringify(history));
-renderHistoryList();
-showToast('Borrador guardado en el historial');
-});
-
-function renderHistoryList() {
-const listContainer = document.getElementById('history-list');
-const history = JSON.parse(localStorage.getItem('report_history') || '[]');
-if (history.length === 0) {
-listContainer.innerHTML = `<p class="text-xs text-slate-400 italic">No hay informes guardados recientemente.</p>`;
-return;
-}
-listContainer.innerHTML = '';
-history.forEach((item, idx) => {
-const div = document.createElement('div');
-div.className = 'flex justify-between items-center p-2.5 bg-slate-50/80 dark:bg-slate-800/80 rounded-2xl text-xs border border-slate-200/60 dark:border-slate-700 shadow-2xs transition hover:border-indigo-300';
-div.innerHTML = `<div class="overflow-hidden mr-2"><p class="font-bold text-slate-700 dark:text-slate-200 truncate">${item.address}</p><p class="text-[10px] text-slate-400">${item.date} • <span class="text-indigo-600 dark:text-indigo-400 font-semibold">${item.elements.length} elementos</span></p></div><button type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-[10px] font-bold transition cursor-pointer shadow-2xs shrink-0">Cargar</button>`;
-div.querySelector('button').addEventListener('click', () => {
-inputAddress.value = item.address;
-inputElevatorId.value = item.elevator || '';
-selectedIngredients = [...item.elements];
-renderOptions();
-updateSummary();
-showToast('Borrador cargado con éxito');
-});
-listContainer.appendChild(div);
-});
-}
-
-// Generador de textos técnicos altamente avanzados y profesionales
-function generateTechnicalTexts() {
-const addr = inputAddress.value.trim() || 'la instalación del cliente';
-const elevatorId = inputElevatorId.value.trim() || 'No especificado';
-const status = inputStatus.value;
-modalAddress.textContent = addr;
-modalElevatorId.textContent = elevatorId;
-modalDateStatus.textContent = `${summaryDate.textContent} — ${status}`;
-
-if (selectedIngredients.length === 0) {
-reportSection1.innerHTML = `<p class="italic text-slate-400">No se han seleccionado elementos ni incidencias para redactar el informe técnico.</p>`;
-reportSection2.innerHTML = `<p class="italic text-slate-400">Sin datos de diagnóstico registrados.</p>`;
-reportSection3.innerHTML = `<p class="italic text-slate-400">Sin actuaciones correctoras aplicables.</p>`;
-reportSection4.innerHTML = `<p class="italic text-slate-400">Sin dictamen operativo disponible.</p>`;
-reportBudgetSection.classList.add('hidden');
-return;
-}
-
-// Apartado 1: Inspección Instrumental
-let sec1HTML = `<p class="mb-2">En el día de la fecha, el técnico especialista adscrito al Servicio de Asistencia Técnica se ha personado en las instalaciones de <strong>${addr}</strong> para proceder a la intervención sobre el aparato elevador designado con el identificador <strong>${elevatorId}</strong>.</p>`;
-sec1HTML += `<p class="mb-2">Se han ejecutado de forma rigurosa las comprobaciones instrumentales preceptivas utilizando instrumentación de medida calibrada (multímetro digital de true RMS, medidores de aislamiento y tacómetro óptico). Las labores iniciales han comprendido:</p>`;
-sec1HTML += `<ul class="list-disc pl-5 space-y-1 mb-2"><li>Verificación del bucle completo de seguridades (puertas de recinto, puertas de cabina, paracaídas y seguridades de foso/poleas).</li><li>Medición de tensiones de alimentación en corriente alterna y continua en los bornes de entrada y salida del cuadro de maniobra.</li><li>Comprobación del estado de apriete en embarrados de potencia y bornes de control, descartando falsos contactos o microcortes por fatiga térmica.</li><li>Inspección visual y métrica de los elementos mecánicos de guiado, suspensión y tracción conforme a las directrices de mantenimiento preventivo y correctivo.</li></ul>`;
-reportSection1.innerHTML = sec1HTML;
-
-// Apartado 2: Análisis Técnico de la Anomalía
-let sec2HTML = `<p class="mb-2">Como resultado del análisis instrumental y las pruebas funcionales realizadas en los diferentes subsistemas del ascensor, se han identificado las siguientes disfunciones técnicas:</p><div class="space-y-3">`;
-
-selectedIngredients.forEach(item => {
-const formatted = item.charAt(0).toUpperCase() + item.slice(1);
-const info = detailedKnowledgeBase[item] || {
-func: "Garantizar la correcta transmisión de señales lógicas o soporte estructural en la cadena cinemática y de control.",
-damage: "Comportamiento anómalo en el bucle de control, pudiendo desencadenar paradas de seguridad imprevistas o fatiga en elementos adyacentes."
-};
-sec2HTML += `<div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200"><p class="font-bold text-indigo-950 mb-1 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-amber-500 text-xs"></i> Componente Afectado: ${formatted}</p><p class="text-slate-700 mb-1"><strong>Función técnica en el sistema:</strong> ${info.func}</p><p class="text-slate-700"><strong>Diagnóstico y afectación técnica:</strong> Se ha diagnosticado ${info.damage}. Esta anomalía provoca derivaciones en el circuito e intermitencias lógicas que comprometen la estabilidad operativa del equipo bajo condiciones normales de servicio.</p></div>`;
-});
-sec2HTML += `</div>`;
-reportSection2.innerHTML = sec2HTML;
-
-// Apartado 3: Acciones Correctoras y Normativa
-let sec3HTML = `<p class="mb-2">Para solventar de forma definitiva las incidencias descritas y asegurar el cumplimiento estricto de las directrices normativas aplicables (Normas Armonizadas UNE-EN 81 para la construcción y instalación de ascensores, así como los reglamentos de seguridad vigentes), el técnico especialista ha ejecutado las siguientes actuaciones correctoras:</p><div class="space-y-3">`;
-
-selectedIngredients.forEach(item => {
-const formatted = item.charAt(0).toUpperCase() + item.slice(1);
-sec3HTML += `<div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200"><p class="font-bold text-indigo-950 mb-1 flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600 text-xs"></i> Intervención Realizada en: ${formatted}</p><p class="text-slate-700">Se ha procedido al desmontaje, limpieza exhaustiva de bornes, sustitución o calibración de precisión del componente. Posteriormente se han reajustado los parámetros de funcionamiento en el sistema de control, verificando aislamiento galvánico, continuidad en los contactos eléctricos y tolerancias mecánicas óptimas según los estándares del fabricante.</p></div>`;
-});
-sec3HTML += `</div>`;
-reportSection3.innerHTML = sec3HTML;
-
-// Apartado 4: Dictamen Final y Garantía
-let sec4HTML = `<p class="mb-2">Una vez finalizadas todas las operaciones de reparación, ajuste y calibración, se ha sometido el aparato elevador a un ciclo completo de pruebas de carga en vacío y ensayos de seguridades (incluyendo rearme de seguridades, comprobación de nivelación milimétrica en todas las plantas y testeo de operadores de puertas).</p>`;
-sec4HTML += `<p class="mb-2">El equipo ha superado satisfactoriamente los protocolos de verificación técnica, quedando en estado de <strong>${status}</strong> y plenamente apto para su utilización segura por los usuarios de la comunidad.</p>`;
-sec4HTML += `<p class="text-[11px] text-slate-500 italic mt-2">Nota: Se recomienda mantener el plan de mantenimiento preventivo periódico para garantizar la longevidad de los componentes sustituidos y evitar futuras paradas imprevistas.</p>`;
-reportSection4.innerHTML = sec4HTML;
-
-if (checkBudget.checked) {
-reportBudgetSection.classList.remove('hidden');
-const hours = parseFloat(inputHours.value) || 0;
-const materials = parseFloat(inputMaterials.value) || 0;
-const rate = parseFloat(inputHourlyRate.value) || 0;
-const laborCost = hours * rate;
-const total = laborCost + materials;
-document.getElementById('bud-hours').textContent = hours;
-document.getElementById('bud-cost-labor').textContent = laborCost.toFixed(2) + ' €';
-document.getElementById('bud-cost-materials').textContent = materials.toFixed(2) + ' €';
-document.getElementById('bud-total').textContent = total.toFixed(2) + ' €';
-} else {
-reportBudgetSection.classList.add('hidden');
-}
-}
-
-inputPhotos.addEventListener('change', (e) => {
-const files = Array.from(e.target.files);
-files.forEach(file => {
-const reader = new FileReader();
-reader.onload = (event) => {
-uploadedPhotos.push(event.target.result);
-renderPhotosPreviews();
-updateSummary();
-};
-reader.readAsDataURL(file);
-});
-inputPhotos.value = '';
-});
-
-function renderPhotosPreviews() {
-photosPreviewContainer.innerHTML = '';
-reportPhotosGrid.innerHTML = '';
-if (uploadedPhotos.length > 0) {
-reportPhotosSection.classList.remove('hidden');
-} else {
-reportPhotosSection.classList.add('hidden');
-}
-uploadedPhotos.forEach((photo, index) => {
-const thumb = document.createElement('div');
-thumb.className = 'relative w-16 h-16 rounded-2xl overflow-hidden border border-slate-200 shadow-2xs group';
-thumb.innerHTML = `<img src="${photo}" class="w-full h-full object-cover"><button type="button" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition cursor-pointer shadow-md"><i class="fa-solid fa-xmark"></i></button>`;
-thumb.querySelector('button').addEventListener('click', () => {
-uploadedPhotos.splice(index, 1);
-renderPhotosPreviews();
-updateSummary();
-});
-photosPreviewContainer.appendChild(thumb);
-
-const reportImg = document.createElement('div');
-reportImg.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50 p-2 shadow-2xs';
-reportImg.innerHTML = `<img src="${photo}" class="w-full h-32 object-cover rounded-xl"><p class="text-[10px] text-slate-500 text-center mt-1.5 font-mono font-bold">Anexo Fotográfico 0${index + 1}</p>`;
-reportPhotosGrid.appendChild(reportImg);
-});
-}
-
-inputAddress.addEventListener('input', updateSummary);
-inputElevatorId.addEventListener('input', updateSummary);
-inputWhatsapp.addEventListener('input', updateSummary);
-inputEmail.addEventListener('input', updateSummary);
-inputDate.addEventListener('change', updateDateDisplay);
-
-btnAddCustom.addEventListener('click', (e) => {
-e.preventDefault();
-const val = customInput.value.trim();
-if (val && !selectedIngredients.includes(val)) {
-selectedIngredients.push(val);
-customInput.value = '';
-renderOptions();
-updateSummary();
-showToast('Elemento o nota añadida');
-}
-});
-
-customInput.addEventListener('keypress', (e) => {
-if (e.key === 'Enter') {
-e.preventDefault();
-btnAddCustom.click();
-}
-});
-
-btnReset.addEventListener('click', () => {
-selectedIngredients = [];
-uploadedPhotos = [];
-inputAddress.value = '';
-inputElevatorId.value = '';
-localStorage.clear();
-initApp();
-renderPhotosPreviews();
-showToast('Formulario reiniciado', 'warning');
-});
-
-const triggerOpenPreview = () => {
-generateTechnicalTexts();
-previewModal.classList.remove('hidden');
-};
-btnOpenPreview.addEventListener('click', triggerOpenPreview);
-mobileBtnPreview.addEventListener('click', triggerOpenPreview);
-
-const closeModal = () => previewModal.classList.add('hidden');
-btnCloseModal.addEventListener('click', closeModal);
-btnCloseModal2.addEventListener('click', closeModal);
-
-btnDownloadWord.addEventListener('click', () => {
-const address = inputAddress.value.trim() || 'Sin_especificar';
-const dateStr = summaryDate.textContent;
-generateTechnicalTexts();
-
-let htmlContent = `
-<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-<head><meta charset='utf-8'><title>Informe Técnico de Ascensores</title></head>
-<body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; padding: 25px;">
-<table width="100%" style="border-bottom: 2px solid #6366f1; padding-bottom: 10px; margin-bottom: 20px;">
-<tr>
-<td><div style="font-size: 24px; font-weight: bold; color: #312e81;">ASCENSORES SAT</div></td>
-<td style="text-align: right;"><h2 style="color: #1e1b4b; margin: 0;">INFORME TÉCNICO OFICIAL</h2></td>
-</tr>
-</table>
-<p><strong>Comunidad:</strong> ${address}</p>
-<p><strong>Ascensor:</strong> ${inputElevatorId.value || 'N/A'}</p>
-<p><strong>Fecha del Servicio:</strong> ${dateStr} — Estado: ${inputStatus.value}</p>
-
-<h3 style="color: #312e81; margin-top: 20px;">1. Inspección Instrumental y Verificación de Subsistemas</h3>
-<div>${reportSection1.innerHTML}</div>
-
-<h3 style="color: #312e81; margin-top: 20px;">2. Análisis Técnico Exhaustivo de la Anomalía y Diagnóstico</h3>
-<div>${reportSection2.innerHTML}</div>
-
-<h3 style="color: #312e81; margin-top: 20px;">3. Acciones Correctoras, Criterios Normativos y Calibración</h3>
-<div>${reportSection3.innerHTML}</div>
-
-<h3 style="color: #312e81; margin-top: 20px;">4. Dictamen Final y Garantía Operativa del Equipo</h3>
-<div>${reportSection4.innerHTML}</div>
-</body>
-</html>
-`;
-const blob = new Blob(['\ufeff' + htmlContent], { type: 'application/msword' });
-const url = URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.href = url;
-a.download = `Informe_Tecnico_${address.replace(/[^a-zA-Z0-9]/g, '_')}.doc`;
-document.body.appendChild(a);
-a.click();
-document.body.removeChild(a);
-URL.revokeObjectURL(url);
-showToast('Documento Word descargado');
-});
-
-const handlePdfExport = () => {
-generateTechnicalTexts();
-previewModal.classList.remove('hidden');
-setTimeout(() => {
-const element = document.getElementById('printable-report');
-const address = inputAddress.value.trim() || 'informe_ascensor';
-const opt = {
-margin: 10,
-filename: `Informe_Tecnico_${address.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
-image: { type: 'jpeg', quality: 0.98 },
-html2canvas: { scale: 2, useCORS: true, logging: false },
-jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-};
-html2pdf().from(element).set(opt).save().then(() => {
-showToast('PDF generado con éxito');
-});
-}, 300);
-};
-
-btnDownloadPdf.addEventListener('click', handlePdfExport);
-btnModalDownloadPdf.addEventListener('click', handlePdfExport);
-mobileBtnPdf.addEventListener('click', handlePdfExport);
-
-const handleWhatsappSend = () => {
-const phone = inputWhatsapp.value.trim();
-if (!phone) {
-alert('Por favor, introduce un número de teléfono de WhatsApp válido en el panel izquierdo.');
-return;
-}
-const addr = inputAddress.value.trim() || 'la comunidad';
-const text = encodeURIComponent(`Hola, le adjunto el resumen del Informe Técnico Oficial de Ascensores para la comunidad en ${addr}. Estado del equipo: ${inputStatus.value}. Elementos revisados: ${selectedIngredients.join(', ')}.`);
-window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
-};
-
-btnSendWhatsapp.addEventListener('click', handleWhatsappSend);
-mobileBtnWhatsapp.addEventListener('click', handleWhatsappSend);
-
-btnSendEmail.addEventListener('click', () => {
-const email = inputEmail.value.trim();
-if (!email) {
-alert('Por favor, introduce una dirección de correo electrónico en el panel izquierdo.');
-return;
-}
-const addr = inputAddress.value.trim() || 'la comunidad';
-const subject = encodeURIComponent(`Informe Técnico de Ascensor - ${addr}`);
-const body = encodeURIComponent(`Estimado administrador / cliente,\n\nAdjunto los detalles de la intervención técnica avanzada realizada en ${addr}.\nFecha: ${summaryDate.textContent}\nEstado: ${inputStatus.value}\nElementos revisados: ${selectedIngredients.join(', ')}\n\nAtentamente,\nServicio Técnico Especializado`);
-window.open(`mailto:${email}?subject=${subject}&body=${body}`);
-});
-
-window.addEventListener('DOMContentLoaded', initApp);
+init();
 </script>
 </body>
 </html>
