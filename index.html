@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <title>Guía de Puentes Multimarca</title>
   <style>
-    :root{--bg:#0b1120;--card:#1e293b;--card2:#0f172a;--accent:#38bdf8;--text:#f8fafc;--muted:#94a3b8;--warn:#f59e0b;--ok:#22c55e;--border:#334155;}
+    :root{--bg:#0b1120;--card:#1e293b;--card2:#0f172a;--accent:#38bdf8;--text:#f8fafc;--muted:#94a3b8;--warn:#f59e0b;--danger:#ef4444;--ok:#22c55e;--border:#334155;}
     *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
     body{margin:0;background:var(--bg);color:var(--text);padding-bottom:56px;}
     header{position:sticky;top:0;z-index:20;background:#020617;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
@@ -23,28 +23,30 @@
     @media (max-width:600px){.grid2{grid-template-columns:1fr;}}
     label{display:block;font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
     .truco{background:rgba(56,189,248,.12);border-left:4px solid var(--accent);padding:10px 12px;border-radius:8px;font-size:.86rem;line-height:1.4;margin-top:10px;}
-    .paso{background:var(--card2);border:1px solid var(--border);border-left:5px solid #64748b;border-radius:10px;padding:12px;margin-top:8px;cursor:pointer;}
-    .paso.clave{border-left-color:var(--warn);background:rgba(245,158,11,.10);}
+    .paso{background:var(--card2);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:12px;padding:12px;margin-top:10px;cursor:pointer;}
+    .paso.puente{border-left-color:var(--warn);}
+    .paso.peligro{border-left-color:var(--danger);background:rgba(239,68,68,.08);}
     .paso.activo{outline:2px solid var(--ok);background:rgba(34,197,94,.12);}
-    .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
-    .borna{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;font-weight:800;background:#020617;color:#fde68a;border:1px solid var(--warn);padding:4px 8px;border-radius:6px;white-space:nowrap;}
-    .accion{margin-top:6px;font-size:.84rem;color:#cbd5e1;}
-    .volt{font-size:.75rem;color:var(--muted);margin-top:4px;}
-    .extra{white-space:pre-line;font-size:.82rem;line-height:1.45;background:var(--card2);padding:10px 12px;border-radius:8px;border:1px solid var(--border);margin-top:8px;}
+    .diagrama{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap;}
+    .borne{font-family:ui-monospace,Menlo,monospace;font-size:.84rem;font-weight:800;padding:6px 10px;border-radius:8px;background:#020617;border:1px solid var(--border);color:#fde68a;}
+    .cable{flex:1;min-width:110px;text-align:center;font-size:.76rem;font-weight:800;padding:6px 8px;border-radius:999px;background:rgba(245,158,11,.18);color:#fcd34d;border:1px dashed var(--warn);}
+    .cable.medir{background:rgba(56,189,248,.16);color:#7dd3fc;border-style:solid;border-color:var(--accent);}
+    .cable.no{background:rgba(239,68,68,.18);color:#fca5a5;border-style:solid;border-color:var(--danger);}
+    .nota{margin-top:8px;font-size:.83rem;color:#cbd5e1;line-height:1.35;}
     .meta{font-size:.78rem;color:var(--muted);margin-top:6px;}
-    .warn{margin-top:12px;font-size:.78rem;color:#fcd34d;background:rgba(245,158,11,.1);border-left:3px solid var(--warn);padding:8px 10px;border-radius:6px;}
+    .extra{white-space:pre-line;font-size:.82rem;line-height:1.45;background:var(--card2);padding:10px 12px;border-radius:8px;border:1px solid var(--border);margin-top:8px;}
   </style>
 </head>
 <body>
 <header>
-  <h1>⚡ Puentes Multimarca</h1>
+  <h1>⚡ Esquema de Puentes</h1>
   <div class="actions">
-    <span class="pill">v7 · embebido</span>
+    <span class="pill">v8 · punto a punto</span>
     <button class="btn-reload" type="button" onclick="forzarRecarga()">↻ Forzar</button>
   </div>
 </header>
 <div class="wrap">
-  <input id="q" type="text" placeholder="🔍 Busca marca, modelo, borna, LED o fallo..." oninput="filtrar()">
+  <input id="q" type="text" placeholder="🔍 Busca marca, modelo, borna (ej: 2H4, CN33, 21-23, J12)..." oninput="filtrar()">
   <div id="contador" class="meta"></div>
   <div class="card">
     <div class="grid2">
@@ -55,56 +57,95 @@
     <div id="truco" class="truco"></div>
   </div>
   <div class="card">
-    <label>3. Cadena de comprobación / puente (toca un bloque para marcarlo)</label>
+    <label>3. Mapa visual de puentes (toca un tramo para marcarlo como probado)</label>
     <div id="serie"></div>
     <div id="extraWrap" style="display:none;margin-top:12px;">
-      <label>LEDs y códigos del PDF</label>
+      <label>Notas de placa / LEDs / esquema PDF</label>
       <div id="extra" class="extra"></div>
     </div>
-    <div class="warn">⚠️ Mide tensión antes de puentear. En Thyssen CMC4+ desconecta X160.1,2 antes de puentear las series marcadas. Retira siempre los puentes al terminar.</div>
   </div>
 </div>
 <script>
 const DB = [
-  {marca:"Mac Puarsa",modelo:"M 5000",fuente:"MULTIMARCAS p.10",truco:"Sigue la serie como una tubería: si falta tensión en un borne, el corte está justo antes.",serie:[["Cuñas, aflojacables y revisión","CC2: 102,220","110 VAC",true],["Puertas cabina","CC2: 105,106","110 VAC",true],["Cerrar / abrir puertas","CC3: 222 / 223","220 VAC",false]],extra:""},
-  {marca:"Mac Puarsa",modelo:"Micro Basic",fuente:"MULTIMARCAS p.11",truco:"Comprueba primero CH2 (hueco) y luego CC2 (cabina).",serie:[["Limitador y polea","CH2: 220,103","110 VAC",true],["Presencia, stop foso y FC","CH2: 103,104","110 VAC",true],["Enclavamiento ext.","CH2: 104,105","110 VAC",true],["Cuñas, aflojacables, rev.","CC2: 102,220","110 VAC",true],["Puertas cabina","CC2: 105,106","110 VAC",true]],extra:""},
-  {marca:"Mac Puarsa",modelo:"Micro Simplex",fuente:"MULTIMARCAS p.12",truco:"Cada tramo va numerado directo en bornas.",serie:[["Final carrera","219, 220","110 VAC",true],["Limitador velocidad","219, 285","110 VAC",true],["Cuñas, aflojacables, rev.","102, 220","110 VAC",true],["Presencia ext.","103, 104","110 VAC",true],["Enclavamiento ext.","104, 105","110 VAC",true],["Puertas cabina","105, 106","110 VAC",true]],extra:""},
-  {marca:"Mac Puarsa",modelo:"Via Serie",fuente:"MULTIMARCAS p.13",truco:"Revisa conectores XSSH1, XSSC y XSSH2.",serie:[["FC, limitador, polea","XSSH1: 1H,2H","110 VAC",true],["Stop foso","XSSH1: 4H,5H","110 VAC",true],["Aflojacables y cuñas","XSSC: 2C,3C","110 VAC",true],["Revisión","XSSC: 3C,4C","110 VAC",true],["Presencia ext.","XSSH2: 6H,7H","110 VAC",true],["Enclavamiento ext.","XSSH2: 7H,8H","110 VAC",true],["Puertas cabina","XSSH2: 8H,9H","110 VAC",true]],extra:""},
-  {marca:"Embarba",modelo:"EF-UN/G2-B",fuente:"MULTIMARCAS p.15",truco:"Serie de maniobra en 60 VDC.",serie:[["STOP","1, 2","60 VDC",true],["Puerta","2, 3","60 VDC",true],["Cerrojos","4, 5","0 V",true]],extra:""},
-  {marca:"Embarba",modelo:"EF-2415 2V",fuente:"MULTIMARCAS p.16",truco:"Separa fuerza/térmico (1,2) de cerrojos (3,4) y presencia (5,6).",serie:[["FC y cuñas","1, 2","110 VAC",true],["Cerrojos","3, 4","110 VAC/VCC",true],["Presencia ext.","5, 6","110 VAC/VCC",true]],extra:""},
-  {marca:"SmartLift",modelo:"9809 SUC",fuente:"MULTIMARCAS p.20",truco:"Las series principales van en 110 VAC.",serie:[["FC, stop foso, polea lim.","139, 99","110 VAC",true],["Presencia ext.","100, 99","110 VAC",true],["Cerrojos ext.","101, 143","110 VAC",true],["Stop rev, cables, cuñas","142, 141","110 VAC",true],["Puertas cabina","143, 144","110 VAC",true]],extra:""},
-  {marca:"Otis",modelo:"LCB II / MCS 220",fuente:"MULTIMARCAS p.28",truco:"DW = exteriores cerradas, DFC = cabina cerrada, ES apagado = OK.",serie:[["TES (stop techo)","2C1, 2C3","110 VAC",true],["SOS, UDLS (cuñas, FC)","2C3, 2C2","110 VAC",true],["OS (limitador)","3M1, 3M3","110 VAC",true],["GTC, PES (foso)","2H2, 2H4","110 VAC",true],["ADS, RADS (presencia)","2H4, 2H3","110 VAC",true],["DS, RDS (cerrojos)","2H3, 2H1","110 VAC",true],["GS, RGS (cabina)","2C4, 2C5","110 VAC",true]],extra:"LEDs: VLC OK, DW ext, DFC cabina, ES apagado = OK."},
-  {marca:"Otis",modelo:"Gen2 Comfort",fuente:"MULTIMARCAS p.30",truco:"Misma lógica que LCB II en conectores P102C / P2H.",serie:[["TES, TCI 1","P102C1, 102C3","110 VAC",true],["SOS, UDLS","P102C3, 102C2","110 VAC",true],["GS (cabina)","P102C4, 102C5","110 VAC",true]],extra:"LEDs: VLC, DW, DFC, DZ (nivel)."},
-  {marca:"Kone",modelo:"EPB 2.4",fuente:"MULTIMARCAS p.32",truco:"Mide entre pares XH1 / XP22 / XC1.",serie:[["Polea, stop foso","XH1.1, XH1.3","60VDC/125-220VAC",true],["Presencia ext.","XH1.5, XH1.7","60VDC/125-220VAC",true],["Cerrojos ext.","XH1.9, XH1.11","60VDC/125-220VAC",true],["Stop motor, limitador","XP22.1, XP22.3","60VDC/125-220VAC",true],["Puertas cabina","XC1.5, XC1.7","60VDC/125-220VAC",true]],extra:""},
-  {marca:"Thyssen",modelo:"CMC 4",fuente:"MULTIMARCAS p.39",truco:"Sigue A → B → C por conectores CN.",serie:[["Stop máquina","CN33.1, CN33.2","230 VAC",true],["Amortiguadores","CN26.2, CN26.3","230 VAC",true],["Limitadores","CN27.1, CN27.2","230 VAC",true],["FC, cuñas, faldón","CN31.6, CN31.5","230 VAC",true],["Presencia frontal","CN32.2, CN32.1","230 VAC",true],["Presencia trasera","CN36.2, CN36.1","230 VAC",true],["Enclav. frontal","CN25.3, CN25.2","230 VAC",true],["Enclav. trasero","CN37.3, CN37.2","230 VAC",true]],extra:"Códigos: *1 contactores, *2 fases, *3 revisión, *4 puertas en marcha, *5 apertura, *6 conteo, *7 cierre."},
-  {marca:"Thyssen",modelo:"CMC 4+",fuente:"MULTIMARCAS p.40",truco:"⚠️ NO puentear series marcadas sin desconectar antes X160.1,2.",serie:[["Stop y aflojacables","X152.2, X152.1","230 VAC",true],["Limitadores","X137.3, X137.2","230 VAC",true],["FC, cuñas, faldón","X155.3, X155.4","230 VAC",true],["Puertas cabina","X144.1, X144.2","230 VAC",true]],extra:"Aviso: desconectar X160.1,2 antes de puentear series marcadas."},
-  {marca:"Orona",modelo:"Arca I",fuente:"MULTIMARCAS p.45",truco:"Comprueba JC3, JM4 y JC2.",serie:[["Polea, foso, FC","JC3.1, JC3.4","110 VAC",true],["Limitador","JM4.1, JM4.2","110 VAC",true],["FC cabina","JC2.3, JC2.4","110 VAC",true],["Presencia ext.","JC3.5, JC3.6","110 VAC",true],["Puertas cabina","JC2.1, JC2.2","110 VAC",true],["Cerrojos ext.","JC3.7, JC3.8","110 VAC",true]],extra:""},
-  {marca:"Orona",modelo:"UP 900",fuente:"MULTIMARCAS p.47",truco:"Cadena lineal del 22 al 36.",serie:[["Polea tensora (PT)","22, 28","115 VAC",true],["FC sup/inf (OA, OB)","28, 29","115 VAC",true],["Limitador (LV)","29, 29A","115 VAC",true],["Cuñas (PC)","29A, 29B","115 VAC",true],["Aflojacables (AC)","30B, 30C","115 VAC",true],["Stop techo (ALT)","30C, 32","115 VAC",true],["Presencia (CPO..CPU)","32, 35","115 VAC",true],["Puerta cab (CC)","35, 35B","115 VAC",true],["Cerrojos (CTO/CTU)","35B, 36","115 VAC",true]],extra:""},
-  {marca:"Schindler",modelo:"Smart",fuente:"MULTIMARCAS p.49",truco:"Conectores XKPH, XISPT, XKF, XKNE, XKBV, XKTC.",serie:[["Fases","XKPH1, XKPH2","110 VAC",true],["Foso, polea, ISPT","XISPT1, XISPT2","110 VAC",true],["Finales carrera","XKNE1, XKNE2","110 VAC",true],["Limitador","XKBV1, XKBV2","110 VAC",true],["Revisión / stop","XESE2, XESE3","110 VAC",true],["Puertas ext.","XISPT2, XISPT3","110 VAC",true],["Puertas cabina","XKTC1, XKTC2","110 VAC",true]],extra:""},
-  {marca:"AGUT",modelo:"Maniobra AGUT",fuente:"TODAS v2 p.5",truco:"Bornas clásicas con letras.",serie:[["Stop, AC, afloj.","Z - U6","220 VAC",true],["SPE","Z - U5","220 VAC",true],["SCE","18 - 19","220 VAC",true],["Leva","19 - 20","220 VAC",false]],extra:""},
-  {marca:"ASETYC",modelo:"Maniobra ASETYC",fuente:"TODAS v2 p.6",truco:"Series 20-21, 21-23, 30-31, 31-32 y FC 40-41.",serie:[["SPE","20 - 21","220 VAC",true],["Stop, AC, Cc","21 - 23","220 VAC",true],["SCE","30 - 31","220 VAC",true],["SCC","31 - 32","220 VAC",true],["FC","40 - 41","220 VAC",true]],extra:""},
-  {marca:"Meyel",modelo:"Electrónica",fuente:"TODAS v2 p.9",truco:"Cadena del 1 al 5.",serie:[["Limitador / FC","1 - 2","220 VAC",true],["Stop, AC, Cc","2 - 3","220 VAC",true],["SPE","3 - 4","220 VAC",true],["SCE / SCC","4 - 5","220 VAC",true]],extra:"Errores: 01 serie abierta, 02 abierta en marcha, 03 fallo cierre, 06 contactores, 29 FTC."},
-  {marca:"HATS",modelo:"Universal / Selectiva",fuente:"TODAS v2 p.11-13",truco:"Series 0-1, 1-2, 2-3 y 13-17/18/19.",serie:[["Limitador","0 - 1","220 VAC",true],["Stop, AC, Cc","1 - 2","220 VAC",true],["FC","2 - 3","220 VAC",true],["SPE","13 - 17","24 VCC",true],["SCE","13 - 18","24 VCC",true],["SCC","18 - 19","24 VCC",true]],extra:""},
-  {marca:"Eguren-Kone",modelo:"Maniobra Eguren-Kone",fuente:"TODAS v2 p.39",truco:"Bornas 58-59-60-61-91-93.",serie:[["Limitador","58 - 59","220 VAC",true],["Stop, AC, Cc","59 - 60","220 VAC",true],["SPE","60 - 61","220 VAC",true],["SCE","61 - 91","220 VAC",true],["SCC","91 - 93","220 VAC",true]],extra:""},
-  {marca:"Diplomat",modelo:"Maniobra Diplomat",fuente:"TODAS v2 p.41",truco:"Base 1-2 y puertas 3-7, 5-6, 2-21.",serie:[["Lim, stop, AC, Cc, FC","1 - 2","220 VAC",true],["SPE","3 - 7","220 VAC",true],["SCE","5 - 6","220 VAC",true],["SCC","2 - 21","220 VAC",true]],extra:""},
-  {marca:"Kmentsu",modelo:"Maniobra Kmentsu",fuente:"TODAS v2 p.42",truco:"Bornas 1-2, 2-3, 4-5 y puertas 3-4, 7-8, 6-7.",serie:[["Limitador","1 - 2","220 VAC",true],["Stop, AC, Cc","2 - 3","220 VAC",true],["FC","4 - 5","220 VAC",true],["SPE","3 - 4","220 VAC",true],["SCE","7 - 8","220 VAC",true],["SCC","6 - 7","220 VAC",true]],extra:""},
-  {marca:"Megom",modelo:"Maniobra Megom",fuente:"TODAS v2 p.43",truco:"Bornas 138-139-140 y 131-132-133.",serie:[["Stop, AC, Cc","138 - 139","220 VAC",true],["SPE","139 - 140","220 VAC",true],["SCE","131 - 132","220 VAC",true],["SCC","132 - 133","220 VAC",true]],extra:""}
+  {
+    marca:"Otis", modelo:"LCB II / MCS 220", fuente:"MULTIMARCAS p.28",
+    truco:"Sigue el cable como un tren: si se apaga DW faltan exteriores; si se apaga DFC falta cabina.",
+    serie:[
+      ["Stop techo (TES)","2C1","2C3","PUENTE","Une 2C1 con 2C3 para saltar el stop de techo (110 VAC)."],
+      ["Cuñas y FC (SOS/UDLS)","2C3","2C2","PUENTE","Une 2C3 con 2C2 solo si verificaste que no hay acuñamiento."],
+      ["Limitador (OS)","3M1","3M3","PUENTE","Puente entre 3M1 y 3M3 para comprobar contacto de polea."],
+      ["Foso (GTC/PES)","2H2","2H4","PUENTE","Puente entre 2H2 y 2H4 para descartar stop de foso."],
+      ["Presencia ext. (ADS)","2H4","2H3","PUENTE","Une 2H4 con 2H3 para aislar hojas de rellano."],
+      ["Cerrojos ext. (DS)","2H3","2H1","PUENTE","Une 2H3 con 2H1 para comprobar enclavamientos."],
+      ["Puerta cabina (GS)","2C4","2C5","PUENTE","Une 2C4 con 2C5 para aislar contacto de cabina."]
+    ],
+    extra:"LEDs clave: VLC encendido = placa OK; ES apagado = serie cerrada; DW = ext OK; DFC = cabina OK."
+  },
+  {
+    marca:"Thyssen", modelo:"CMC 4", fuente:"MULTIMARCAS p.39",
+    truco:"Ve en orden A → B → C: primero fuerza/hueco, luego cabina y al final puertas.",
+    serie:[
+      ["Stop máquina","CN33.1 (A1)","CN33.2 (A2)","PUENTE","Puente directo entre CN33.1 y CN33.2 (230 VAC)."],
+      ["Amortiguadores","CN26.2 (A4)","CN26.3 (A5)","PUENTE","Une CN26.2 con CN26.3 para descartar amortiguadores."],
+      ["Limitadores","CN27.1 (A6)","CN27.2 (A7)","PUENTE","Une CN27.1 con CN27.2 para probar serie de limitadores."],
+      ["FC / Cuñas / Faldón","CN31.6 (B1)","CN31.5 (B2)","PUENTE","Une CN31.6 con CN31.5 solo en prueba controlada."],
+      ["Presencia frontal","CN32.2 (C1)","CN32.1 (C2)","PUENTE","Une CN32.2 con CN32.1 para aislar presencia frontal."],
+      ["Enclav. frontal","CN25.3 (C3)","CN25.2 (C4)","PUENTE","Une CN25.3 con CN25.2 para aislar cerrojos frontales."]
+    ],
+    extra:"Si hay doble embarque, revisa también CN36 (presencia trasera) y CN37 (enclavamiento trasero)."
+  },
+  {
+    marca:"Thyssen", modelo:"CMC 4+", fuente:"MULTIMARCAS p.40",
+    truco:"Antes de puentear series marcadas, desconecta X160.1,2 según el manual.",
+    serie:[
+      ["Desconexión previa","X160.1","X160.2","NO","NO puentear series marcadas sin desconectar antes X160.1,2."],
+      ["Stop y aflojacables","X152.2 (A1)","X152.1 (A2)","PUENTE","Puente entre X152.2 y X152.1 (230 VAC)."],
+      ["Limitadores","X137.3 (A6)","X137.2 (A7)","PUENTE","Puente entre X137.3 y X137.2."],
+      ["Puertas cabina","X144.1 (B5)","X144.2 (B6)","PUENTE","Puente entre X144.1 y X144.2."]
+    ],
+    extra:"Confirma siempre el esquema de la instalación antes de dejar puentes puestos."
+  },
+  {
+    marca:"Orona", modelo:"UP 900", fuente:"MULTIMARCAS p.47",
+    truco:"Es una cadena correlativa del 22 al 36: mide dónde se cae la tensión.",
+    serie:[
+      ["Polea tensora (PT)","22","28","PUENTE","Puente entre 22 y 28 (115 VAC)."],
+      ["FC sup/inf (OA, OB)","28","29","PUENTE","Puente entre 28 y 29."],
+      ["Limitador (LV)","29","29A","PUENTE","Puente entre 29 y 29A."],
+      ["Cuñas (PC)","29A","29B","PUENTE","Puente entre 29A y 29B."],
+      ["Presencia rellano","32","35","PUENTE","Puente entre 32 y 35."],
+      ["Puerta cabina (CC)","35","35B","PUENTE","Puente entre 35 y 35B."],
+      ["Cerrojos (CTO/CTU)","35B","36","PUENTE","Puente entre 35B y 36."]
+    ],
+    extra:"Si llega 115 VAC a 36 pero no arranca, el corte no está en la serie principal."
+  },
+  {
+    marca:"ASETYC", modelo:"Maniobra ASETYC", fuente:"TODAS v2 p.6",
+    truco:"Pares clásicos de taller: 20-21, 21-23, 30-31, 31-32 y 40-41.",
+    serie:[
+      ["SPE","20","21","PUENTE","Puente entre borne 20 y 21."],
+      ["Stop / AC / Cc","21","23","PUENTE","Puente entre borne 21 y 23."],
+      ["SCE","30","31","PUENTE","Puente entre borne 30 y 31."],
+      ["SCC","31","32","PUENTE","Puente entre borne 31 y 32."],
+      ["Final de carrera","40","41","MEDIR","Mide continuidad o puentea 40-41 solo para test."]
+    ],
+    extra:"Revisa también el estado de leva (R-R) y freno (M-M) en el esquema."
+  }
 ];
 
 let LIST = [...DB];
-function escapeHtml(str){
-  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
 function cargarMarcas(){
   const marcas = [...new Set(LIST.map(x=>x.marca))].sort();
-  document.getElementById('marca').innerHTML = marcas.map(m=>`<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-  document.getElementById('contador').textContent = `${marcas.length} marcas · ${LIST.length} fichas`;
+  document.getElementById('marca').innerHTML = marcas.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  document.getElementById('contador').textContent = `${marcas.length} marcas · ${LIST.length} fichas con pares origen→destino`;
   cargarModelos();
 }
 function cargarModelos(){
   const m = document.getElementById('marca').value;
   const mods = LIST.filter(x=>x.marca===m);
-  document.getElementById('modelo').innerHTML = mods.map(x=>`<option value="${escapeHtml(x.modelo)}">${escapeHtml(x.modelo)}</option>`).join('');
+  document.getElementById('modelo').innerHTML = mods.map(x=>`<option value="${esc(x.modelo)}">${esc(x.modelo)}</option>`).join('');
   render();
 }
 function render(){
@@ -114,12 +155,21 @@ function render(){
   if(!item) return;
   document.getElementById('fuente').textContent = `Fuente: ${item.fuente}`;
   document.getElementById('truco').textContent = `💡 Idea fácil: ${item.truco}`;
-  document.getElementById('serie').innerHTML = item.serie.map(([paso,borna,volt,clave],i)=>`
-    <div class="paso ${clave?'clave':''}" onclick="this.classList.toggle('activo')">
-      <div class="top"><strong>${i+1}. ${escapeHtml(paso)}</strong><span class="borna">${escapeHtml(borna)}</span></div>
-      <div class="accion">🔧 Puente / medir entre ${escapeHtml(borna)}</div>
-      <div class="volt">⚡ ${escapeHtml(volt)}</div>
-    </div>`).join('');
+  document.getElementById('serie').innerHTML = item.serie.map(([nombre,origen,destino,tipo,nota],i)=>{
+    const cls = tipo === 'NO' ? 'peligro' : (tipo === 'PUENTE' ? 'puente' : '');
+    const cableCls = tipo === 'NO' ? 'no' : (tipo === 'MEDIR' ? 'medir' : '');
+    const labelCable = tipo === 'NO' ? '⛔ NO PUENTEAR' : (tipo === 'MEDIR' ? '📏 MEDIR / TEST' : '🔌 PUENTEAR AQUÍ');
+    return `
+      <div class="paso ${cls}" onclick="this.classList.toggle('activo')">
+        <strong>${i+1}. ${esc(nombre)}</strong>
+        <div class="diagrama">
+          <span class="borne">${esc(origen)}</span>
+          <span class="cable ${cableCls}">${labelCable}</span>
+          <span class="borne">${esc(destino)}</span>
+        </div>
+        <div class="nota">${esc(nota)}</div>
+      </div>`;
+  }).join('');
   const ew = document.getElementById('extraWrap');
   if(item.extra){ ew.style.display='block'; document.getElementById('extra').textContent=item.extra; }
   else { ew.style.display='none'; }
@@ -141,9 +191,7 @@ function forzarRecarga(){
   window.location.replace(url.toString());
 }
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').then(reg => {
-    reg.update().catch(() => {});
-  }).catch(() => {});
+  navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(()=> {})).catch(()=>{});
 }
 cargarMarcas();
 </script>
