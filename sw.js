@@ -1,5 +1,5 @@
-const CACHE_NAME = 'maniobras-v6';
-const ASSETS = ['./', './index.html', './db.json', './manifest.json'];
+const CACHE_NAME = 'maniobras-v7';
+const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
@@ -17,7 +17,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = event.request.url;
-  if (event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('.json')) {
+  if (event.request.mode === 'navigate' || url.endsWith('.html')) {
     event.respondWith(
       fetch(event.request)
         .then(res => {
