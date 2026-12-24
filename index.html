@@ -10,347 +10,345 @@
   <title>Maniobras Multimarca</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
       --card: #1e293b;
+      --card-2: #0f172a;
       --accent: #38bdf8;
       --accent-dark: #0284c7;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --danger: #ef4444;
-      --success: #22c55e;
       --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --ok: #22c55e;
       --border: #334155;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
     header {
-      background: #0b1120;
+      background: #020617;
       padding: 14px 16px;
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--accent); }
-    .badge-offline {
-      font-size: 0.7rem;
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--success);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      padding: 3px 8px;
-      border-radius: 999px;
+    header h1 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+    .badge { font-size: 0.7rem; background: rgba(34,197,94,0.15); color: var(--ok); border: 1px solid rgba(34,197,94,0.3); padding: 3px 8px; border-radius: 999px; }
+    .container { padding: 14px; max-width: 760px; margin: 0 auto; }
+    .search-box {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      font-size: 0.95rem; margin-bottom: 12px;
     }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      padding: 12px 16px 0;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent-dark);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .container { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
     }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    select, input[type="text"] {
-      width: 100%;
-      padding: 11px 12px;
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      margin-bottom: 10px;
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    select {
+      width: 100%; padding: 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 0.95rem; font-weight: 600;
     }
-    .btn-primary {
-      width: 100%;
-      padding: 11px;
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
+    .series-title { font-size: 0.85rem; color: var(--accent); font-weight: 700; margin: 10px 0 8px; }
+    .chain {
+      display: flex; flex-direction: column; gap: 8px;
+      background: var(--card-2); padding: 12px; border-radius: 10px; border: 1px solid var(--border);
     }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: #0b1120;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-top: 8px;
+    .step {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 8px;
+      background: #1e293b; border-left: 4px solid #64748b;
     }
-    .pin {
-      min-width: 58px;
-      padding: 8px 6px;
-      background: #1e293b;
-      border: 2px solid #475569;
-      border-radius: 6px;
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
+    .step.puente {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
     }
-    .pin.highlight {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: var(--warn);
-      color: #fde68a;
+    .step-left strong { display: block; font-size: 0.95rem; color: #fff; }
+    .step-left small { font-size: 0.78rem; color: var(--muted); }
+    .borna {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem; font-weight: 800;
+      background: #020617; color: #fde68a;
+      border: 1px solid var(--warn);
+      padding: 5px 10px; border-radius: 6px; white-space: nowrap;
     }
-    .pin small { display: block; font-size: 0.65rem; font-weight: 400; color: var(--muted); margin-top: 2px; }
-    .chat-box { display: flex; flex-direction: column; gap: 10px; }
-    .msg {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      line-height: 1.45;
-      white-space: pre-wrap;
-    }
-    .msg.user { background: var(--accent-dark); align-self: flex-end; max-width: 85%; }
-    .msg.bot { background: #0f172a; border: 1px solid var(--border); align-self: flex-start; width: 100%; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .borna.std { color: var(--accent); border-color: var(--accent); }
+    .arrow { text-align: center; color: #475569; font-size: 0.75rem; line-height: 1; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
-      font-size: 0.75rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: var(--accent);
-      cursor: pointer;
+      padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: var(--text); cursor: pointer;
     }
-    .tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      margin-right: 6px;
-      margin-bottom: 4px;
-    }
-    .hidden { display: none; }
+    .chip.active { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
     .warn-box {
-      font-size: 0.78rem;
-      color: #fcd34d;
+      font-size: 0.78rem; color: #fcd34d;
       background: rgba(245, 158, 11, 0.1);
       border-left: 3px solid var(--warn);
-      padding: 8px 10px;
-      border-radius: 4px;
-      margin-top: 10px;
+      padding: 9px 11px; border-radius: 6px; margin-top: 10px; line-height: 1.4;
     }
+    .notes { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
+    .legend { display: flex; gap: 12px; font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>⚡ Maniobras Multimarca</h1>
-  <span class="badge-offline">Offline Ready</span>
+  <h1>⚡ Guía Visual de Maniobras</h1>
+  <span class="badge">Offline OK</span>
 </header>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('explorer')">Bornas y Esquema</button>
-  <button class="tab-btn" onclick="switchTab('chat')">Consulta Rápida</button>
-</div>
-
 <div class="container">
-  <!-- MODO 1: EXPLORADOR -->
-  <div id="tab-explorer">
-    <div class="card">
-      <div class="row">
-        <div>
-          <label for="marca">Marca</label>
-          <select id="marca" onchange="cargarModelos()"></select>
-        </div>
-        <div>
-          <label for="modelo">Maniobra / Modelo</label>
-          <select id="modelo" onchange="renderModelo()"></select>
-        </div>
-      </div>
-      <div id="modelo-info"></div>
-    </div>
+  <input type="text" id="buscador" class="search-box" placeholder="🔍 Buscar marca, modelo, borna (ej: AGUT, ASETYC, Arca II, CMC4, U6)..." oninput="filtrar()">
 
-    <div class="card">
-      <label>Regleta de bornas y seguridades</label>
-      <div id="strip" class="strip"></div>
-      <div class="warn-box">
-        ⚠️ Verifica siempre tensión con polímetro y estado de seguridades antes de realizar pruebas. Retira cualquier puente al finalizar la intervención.
+  <div class="card">
+    <div class="grid-2">
+      <div>
+        <label for="marca">Marca</label>
+        <select id="marca" onchange="cargarModelos()"></select>
+      </div>
+      <div>
+        <label for="modelo">Modelo</label>
+        <select id="modelo" onchange="render()"></select>
       </div>
     </div>
+    <p id="notas" class="notes"></p>
   </div>
 
-  <!-- MODO 2: CONSULTA RÁPIDA / CHAT -->
-  <div id="tab-chat" class="hidden">
-    <div class="card">
-      <label for="query">Pregunta por marca, modelo, LED o borna</label>
-      <input type="text" id="query" placeholder="Ej: DFC Otis, CMC4 foso, Arca II puertas..." onkeypress="if(event.key==='Enter')buscar()">
-      <button class="btn-primary" onclick="buscar()">Consultar</button>
-      <div class="chips">
-        <span class="chip" onclick="preguntar('Orona Arca II puertas')">Arca II puertas</span>
-        <span class="chip" onclick="preguntar('Thyssen CMC4 foso')">CMC4 foso</span>
-        <span class="chip" onclick="preguntar('Otis Gen2 DFC LED')">Otis DFC</span>
-        <span class="chip" onclick="preguntar('Schindler 3300 seguridades')">Schindler 3300</span>
-      </div>
+  <div class="card">
+    <label>Cómo puentear / comprobar la serie paso a paso</label>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--warn)"></i>Punto habitual de comprobación / puente</span>
+      <span><i class="dot" style="background:#64748b"></i>Referencia / alimentación</span>
     </div>
-    <div id="chat-box" class="chat-box"></div>
+    <div id="chain" class="chain" style="margin-top:10px;"></div>
+    <div class="warn-box">
+      ⚠️ <strong>Seguridad:</strong> Comprueba siempre tensión con polímetro antes de intervenir. No abandones nunca la instalación con puentes puestos.
+    </div>
   </div>
 </div>
 
 <script>
-// BASE DE DATOS (Aquí puedes ir añadiendo más marcas y modelos)
 const DB = [
+  // === AGUT (TODAS LAS MANIOBRAS v2) ===
+  {
+    marca: "AGUT",
+    modelo: "Maniobra AGUT",
+    notas: "Bornas directas según manual 'Todas las maniobras v2' (pág. 5).",
+    serie: [
+      { nombre: "Stop / Acuñamiento / Aflojacables", desc: "Serie de foso y cabina", borna: "Z - U6", puente: true },
+      { nombre: "Limitador", desc: "Contacto limitador de velocidad", borna: "FC", puente: true },
+      { nombre: "Leva", desc: "Alimentación leva retráctil", borna: "19 - 20", puente: false },
+      { nombre: "Freno / Alimentación", desc: "Tensión de maniobra y freno", borna: "220 Vac", puente: false }
+    ]
+  },
+  // === ASETYC (TODAS LAS MANIOBRAS v2) ===
+  {
+    marca: "ASETYC",
+    modelo: "Maniobra ASETYC",
+    notas: "Bornas directas según manual 'Todas las maniobras v2' (pág. 6).",
+    serie: [
+      { nombre: "Stop / Acuñamiento / Cables", desc: "Serie de seguridades", borna: "21 - 23", puente: true },
+      { nombre: "Limitador (FC)", desc: "Final de carrera / limitador", borna: "40 - 41", puente: true },
+      { nombre: "Leva", desc: "Circuito de leva", borna: "R - R", puente: false },
+      { nombre: "Freno", desc: "Bobina de freno", borna: "M - M", puente: false },
+      { nombre: "Alimentación 220 Vac", desc: "Tensión de entrada", borna: "L - L", puente: false }
+    ]
+  },
+  // === ALJO (SERIES MULTIMARCA) ===
+  {
+    marca: "ALJO",
+    modelo: "Control Level 1B",
+    notas: "Presente en SERIES MULTIMARCA (pág. 2). Comprobar conector AI y serie de cerrojos.",
+    serie: [
+      { nombre: "Limitador / Stop foso", desc: "Seguridades foso y polea tensora", borna: "Conector AI", puente: true },
+      { nombre: "Puertas exteriores (Presencia)", desc: "Contactos de hoja exterior", borna: "Serie P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento puertas", borna: "Serie CERR", puente: true },
+      { nombre: "Bot. Revisión / Acuñamiento / Aflojacables", desc: "Serie de techo de cabina", borna: "Serie CAB", puente: false }
+    ]
+  },
+  {
+    marca: "ALJO",
+    modelo: "Altius",
+    notas: "Presente en SERIES MULTIMARCA (pág. 2). Verificar orden de seguridades en regleta.",
+    serie: [
+      { nombre: "Limitador / Stop foso / Polea", desc: "Inicio de cadena de seguridad", borna: "STOP / FOSO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Contactos de presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Contactos de cerrojo", borna: "CERR", puente: true },
+      { nombre: "Bot. Revisión / Acuñamiento", desc: "Seguridades cabina", borna: "REV / ACUÑ", puente: false }
+    ]
+  },
+  // === CARLOS SILVA (SERIES MULTIMARCA) ===
+  {
+    marca: "Carlos Silva",
+    modelo: "Hidra TPR50 / TPR60 / TPR70",
+    notas: "Modelos incluidos en SERIES MULTIMARCA (pág. 8). Comprobar LEDs de la placa de seguridades.",
+    serie: [
+      { nombre: "Stop foso / Limitador / Polea", desc: "Serie general de hueco", borna: "S1 - S2", puente: true },
+      { nombre: "Puertas exteriores (Presencia)", desc: "Serie de puertas", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Serie de cerrojos", borna: "CERR", puente: true },
+      { nombre: "Puerta cabina", desc: "Contacto de hoja cabina", borna: "P.CAB", puente: false }
+    ]
+  },
+  {
+    marca: "Carlos Silva",
+    modelo: "Sirius / KDT Evo",
+    notas: "Modelos incluidos en SERIES MULTIMARCA (pág. 8).",
+    serie: [
+      { nombre: "Serie de seguridad hueco/foso", desc: "Stop foso, aflojamiento, final", borna: "SEG HUECO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true },
+      { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "P.CAB", puente: false }
+    ]
+  },
+  // === ORONA ===
   {
     marca: "Orona",
     modelo: "Arca II",
-    tension: "230V AC / 110V DC según versión",
-    notas: "Comprobar LEDs de la placa CPU / maniobra. Los conectores de seguridades suelen ir identificados por conector.",
-    bornas: [
-      { id: "SEG-1", desc: "Común seguridades", highlight: false },
-      { id: "FOSO", desc: "Stop foso / paracaídas", highlight: true },
-      { id: "PRES", desc: "Puertas exteriores (presencia)", highlight: true },
-      { id: "CERR", desc: "Cerrojos exteriores", highlight: true },
-      { id: "CAB", desc: "Puerta cabina", highlight: false }
-    ],
-    leds: "Verificar LEDs de serie de seguridades, presencia y cerrojos en placa."
+    notas: "Comprobar estado en LEDs de placa CPU. Retirar puentes al terminar.",
+    serie: [
+      { nombre: "Stop foso / Paracaídas", desc: "Seguridad de hueco", borna: "FOSO", puente: true },
+      { nombre: "Puertas exteriores (Presencia)", desc: "Serie presencia", borna: "PRES", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Serie cerrojos", borna: "CERR", puente: true },
+      { nombre: "Puerta cabina", desc: "Contacto puerta cabina", borna: "CAB", puente: false }
+    ]
   },
+  // === THYSSENKRUPP ===
   {
     marca: "ThyssenKrupp",
     modelo: "CMC4 / CMC4+",
-    tension: "110V AC / DC seguridades",
-    notas: "Revisar bornas de la serie de seguridades en placa de maniobra y caja de inspección.",
-    bornas: [
-      { id: "X1-1", desc: "Entrada serie general", highlight: false },
-      { id: "FOSO", desc: "Stop foso / tensor", highlight: true },
-      { id: "P.EXT", desc: "Presencia puertas ext.", highlight: true },
-      { id: "CERR", desc: "Cerrojos puertas ext.", highlight: true },
-      { id: "P.CAB", desc: "Contacto puerta cabina", highlight: false }
-    ],
-    leds: "LED de seguridades (S1/S2/S3 según placa). Comprobar estado de seguridades en consola."
+    notas: "Comprobar tensión en serie (habitual 110V AC/DC) y consola/LEDs.",
+    serie: [
+      { nombre: "Stop foso / Tensor", desc: "Seguridades foso", borna: "FOSO", puente: true },
+      { nombre: "Presencia puertas ext.", desc: "Contactos de hoja", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos puertas ext.", desc: "Enclavamiento", borna: "CERR", puente: true },
+      { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "P.CAB", puente: false }
+    ]
   },
+  // === OTIS ===
   {
     marca: "Otis",
     modelo: "Gen2 / LCB II",
-    tension: "110V AC seguridades",
-    notas: "Comprobar LEDs de estado en placa LCB II / TCBC.",
-    bornas: [
-      { id: "PES", desc: "Stop foso / emergencia", highlight: true },
-      { id: "DW", desc: "Door open (presencia ext.)", highlight: true },
-      { id: "DFC", desc: "Door fully closed (cerrojos)", highlight: true },
-      { id: "ES", desc: "Emergency Stop cabina", highlight: false },
-      { id: "INS", desc: "Inspección", highlight: false }
-    ],
-    leds: "DW encendido = puertas exteriores cerradas. DFC encendido = cerrojos y puerta cabina cerrados."
+    notas: "Comprobar LEDs DW (puertas exteriores) y DFC (cerrojos + cabina).",
+    serie: [
+      { nombre: "Stop foso / Emergencia (PES)", desc: "Seguridad foso", borna: "PES", puente: true },
+      { nombre: "Puertas exteriores (DW)", desc: "Door open / presencia", borna: "DW", puente: true },
+      { nombre: "Cerrojos y cabina (DFC)", desc: "Door fully closed", borna: "DFC", puente: true },
+      { nombre: "Inspección / Stop cabina", desc: "Botón stop techo", borna: "INS / ES", puente: false }
+    ]
   },
+  {
+    marca: "Otis",
+    modelo: "NE-300",
+    notas: "Incluida en TODAS LAS MANIOBRAS v2 (pág. 1).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Serie general", borna: "PES / OS", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "DW", puente: true },
+      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "DFC", puente: true }
+    ]
+  },
+  // === SCHINDLER ===
   {
     marca: "Schindler",
     modelo: "3300 (SC01)",
-    tension: "24V / 110V según circuito",
-    notas: "Revisar nodo de seguridades y estado en display SMLCD.",
-    bornas: [
-      { id: "JH", desc: "Stop foso / hueco", highlight: true },
-      { id: "KTS", desc: "Presencia puertas ext.", highlight: true },
-      { id: "KTC", desc: "Puerta cabina", highlight: false },
-      { id: "KTV", desc: "Cerrojos", highlight: true }
-    ],
-    leds: "LEDs de seguridad en placa principal. Consultar códigos en SMLCD."
+    notas: "Revisar estado de la cadena en display SMLCD.",
+    serie: [
+      { nombre: "Stop foso / Hueco", desc: "Cadena de hueco", borna: "JH", puente: true },
+      { nombre: "Presencia puertas ext.", desc: "Contactos de hoja", borna: "KTS", puente: true },
+      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "KTV", puente: true },
+      { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "KTC", puente: false }
+    ]
+  },
+  // === MEYEL ===
+  {
+    marca: "MEYEL",
+    modelo: "Universal / Selectiva / Electrónica",
+    notas: "Incluida en TODAS LAS MANIOBRAS v2 (pág. 2): switches y códigos de error.",
+    serie: [
+      { nombre: "Serie de foso / Limitador", desc: "Comprobar continuidad", borna: "SEG-1", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  },
+  // === HATS ===
+  {
+    marca: "HATS",
+    modelo: "Universal / Selectiva / Zeus",
+    notas: "Incluida en TODAS LAS MANIOBRAS v2 (pág. 3): variadores Hz Fuji / Fuji Compact.",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "STOP/LIM", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  },
+  // === MAC / MP ===
+  {
+    marca: "MAC / MP",
+    modelo: "Mac-5000 / Microbasic",
+    notas: "Incluida en TODAS LAS MANIOBRAS v2 (pág. 4): fusibles, temporizadores, switches y relés.",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "S.FOSO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
   }
 ];
 
-function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach((b, i) => {
-    b.classList.toggle('active', (tab === 'explorer' && i === 0) || (tab === 'chat' && i === 1));
-  });
-  document.getElementById('tab-explorer').classList.toggle('hidden', tab !== 'explorer');
-  document.getElementById('tab-chat').classList.toggle('hidden', tab !== 'chat');
-}
+let DATA = [...DB];
 
 function init() {
-  const marcas = [...new Set(DB.map(x => x.marca))];
-  const selMarca = document.getElementById('marca');
-  selMarca.innerHTML = marcas.map(m => `<option value="${m}">${m}</option>`).join('');
-  cargarModelos();
-
+  cargarMarcas();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 }
 
-function cargarModelos() {
-  const m = document.getElementById('marca').value;
-  const modelos = DB.filter(x => x.marca === m);
-  document.getElementById('modelo').innerHTML = modelos.map(x => `<option value="${x.modelo}">${x.modelo}</option>`).join('');
-  renderModelo();
+function cargarMarcas() {
+  const marcas = [...new Set(DATA.map(x => x.marca))];
+  const sel = document.getElementById('marca');
+  sel.innerHTML = marcas.map(m => `<option value="${m}">${m}</option>`).join('');
+  cargarModelos();
 }
 
-function renderModelo() {
+function cargarModelos() {
+  const m = document.getElementById('marca').value;
+  const mods = DATA.filter(x => x.marca === m);
+  document.getElementById('modelo').innerHTML = mods.map(x => `<option value="${x.modelo}">${x.modelo}</option>`).join('');
+  render();
+}
+
+function render() {
   const m = document.getElementById('marca').value;
   const mod = document.getElementById('modelo').value;
-  const item = DB.find(x => x.marca === m && x.modelo === mod);
+  const item = DATA.find(x => x.marca === m && x.modelo === mod);
   if (!item) return;
 
-  document.getElementById('modelo-info').innerHTML = `
-    <div style="margin-top:8px;">
-      <span class="tag">⚡ ${item.tension}</span>
-      <p style="font-size:0.85rem; margin:6px 0;"><strong>LEDs:</strong> ${item.leds}</p>
-      <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 0;">${item.notas}</p>
+  document.getElementById('notas').textContent = item.notas || '';
+  const chain = document.getElementById('chain');
+  chain.innerHTML = item.serie.map((s, idx) => `
+    <div class="step ${s.puente ? 'puente' : ''}">
+      <div class="step-left">
+        <strong>${s.nombre}</strong>
+        <small>${s.desc}</small>
+      </div>
+      <div class="borna ${s.puente ? '' : 'std'}">${s.borna}</div>
     </div>
-  `;
-
-  document.getElementById('strip').innerHTML = item.bornas.map(b => `
-    <div class="pin ${b.highlight ? 'highlight' : ''}">
-      ${b.id}
-      <small>${b.desc}</small>
-    </div>
+    ${idx < item.serie.length - 1 ? '<div class="arrow">▼</div>' : ''}
   `).join('');
 }
 
-function preguntar(txt) {
-  document.getElementById('query').value = txt;
-  buscar();
-}
-
-function buscar() {
-  const q = document.getElementById('query').value.trim();
-  if (!q) return;
-  const chat = document.getElementById('chat-box');
-  chat.innerHTML += `<div class="msg user">${q}</div>`;
-
-  const terms = q.toLowerCase().split(/\s+/);
-  const matches = DB.filter(item => {
-    const blob = JSON.stringify(item).toLowerCase();
-    return terms.some(t => t.length > 2 && blob.includes(t));
-  });
-
-  if (matches.length === 0) {
-    chat.innerHTML += `<div class="msg bot">No encontré coincidencias exactas para "<strong>${q}</strong>". Prueba con la marca (Otis, Orona, ThyssenKrupp, Schindler) o el nombre del LED/borna.</div>`;
+function filtrar() {
+  const q = document.getElementById('buscador').value.trim().toLowerCase();
+  if (!q) {
+    DATA = [...DB];
   } else {
-    matches.forEach(item => {
-      const bornasTxt = item.bornas.map(b => `• <b>${b.id}</b>: ${b.desc}`).join('\n');
-      chat.innerHTML += `<div class="msg bot"><strong>${item.marca} — ${item.modelo}</strong>\n⚡ Tensión: ${item.tension}\n💡 LEDs: ${item.leds}\n\n<b>Bornas principales:</b>\n${bornasTxt}</div>`;
-    });
+    DATA = DB.filter(x => JSON.stringify(x).toLowerCase().includes(q));
   }
-  document.getElementById('query').value = '';
+  if (DATA.length === 0) {
+    document.getElementById('chain').innerHTML = '<div style="text-align:center;color:var(--muted);padding:12px;">Sin resultados para "' + q + '"</div>';
+    return;
+  }
+  cargarMarcas();
 }
 
 init();
