@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0f172a">
   <link rel="manifest" href="manifest.json">
-  <title>Maniobras Multimarca</title>
+  <title>Maniobras Multimarca Pro</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -33,7 +33,7 @@
     }
     header h1 { margin: 0; font-size: 1.05rem; color: var(--accent); }
     .badge { font-size: 0.7rem; background: rgba(34,197,94,0.15); color: var(--ok); border: 1px solid rgba(34,197,94,0.3); padding: 3px 8px; border-radius: 999px; }
-    .container { padding: 14px; max-width: 760px; margin: 0 auto; }
+    .container { padding: 14px; max-width: 780px; margin: 0 auto; }
     .search-box {
       width: 100%; padding: 12px 14px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--card-2); color: var(--text);
@@ -49,13 +49,13 @@
       width: 100%; padding: 11px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--card-2); color: var(--text); font-size: 0.95rem; font-weight: 600;
     }
-    .series-title { font-size: 0.85rem; color: var(--accent); font-weight: 700; margin: 10px 0 8px; }
+    .count-bar { font-size: 0.78rem; color: var(--muted); margin: 0 0 10px; }
     .chain {
       display: flex; flex-direction: column; gap: 8px;
       background: var(--card-2); padding: 12px; border-radius: 10px; border: 1px solid var(--border);
     }
     .step {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border-radius: 8px;
       background: #1e293b; border-left: 4px solid #64748b;
     }
@@ -67,39 +67,34 @@
     .step-left small { font-size: 0.78rem; color: var(--muted); }
     .borna {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.9rem; font-weight: 800;
+      font-size: 0.85rem; font-weight: 800;
       background: #020617; color: #fde68a;
       border: 1px solid var(--warn);
       padding: 5px 10px; border-radius: 6px; white-space: nowrap;
     }
     .borna.std { color: var(--accent); border-color: var(--accent); }
-    .arrow { text-align: center; color: #475569; font-size: 0.75rem; line-height: 1; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .chip {
-      padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      background: var(--card); border: 1px solid var(--border); color: var(--text); cursor: pointer;
-    }
-    .chip.active { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    .arrow { text-align: center; color: #475569; font-size: 0.72rem; line-height: 1; }
     .warn-box {
       font-size: 0.78rem; color: #fcd34d;
       background: rgba(245, 158, 11, 0.1);
       border-left: 3px solid var(--warn);
       padding: 9px 11px; border-radius: 6px; margin-top: 10px; line-height: 1.4;
     }
-    .notes { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
-    .legend { display: flex; gap: 12px; font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+    .notes { font-size: 0.84rem; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>⚡ Guía Visual de Maniobras</h1>
+  <h1>⚡ Maniobras Multimarca Pro</h1>
   <span class="badge">Offline OK</span>
 </header>
 
 <div class="container">
-  <input type="text" id="buscador" class="search-box" placeholder="🔍 Buscar marca, modelo, borna (ej: AGUT, ASETYC, Arca II, CMC4, U6)..." oninput="filtrar()">
+  <input type="text" id="buscador" class="search-box" placeholder="🔍 Buscar marca, modelo, LED o borna (ej: Tokibat, DL29, CMC4, Bionic, AGUT, Z - U6)..." oninput="filtrar()">
+  <p id="contador" class="count-bar"></p>
 
   <div class="card">
     <div class="grid-2">
@@ -118,12 +113,12 @@
   <div class="card">
     <label>Cómo puentear / comprobar la serie paso a paso</label>
     <div class="legend">
-      <span><i class="dot" style="background:var(--warn)"></i>Punto habitual de comprobación / puente</span>
-      <span><i class="dot" style="background:#64748b"></i>Referencia / alimentación</span>
+      <span><i class="dot" style="background:var(--warn)"></i>Comprobación / puente habitual</span>
+      <span><i class="dot" style="background:#64748b"></i>Referencia / alimentación / LED</span>
     </div>
     <div id="chain" class="chain" style="margin-top:10px;"></div>
     <div class="warn-box">
-      ⚠️ <strong>Seguridad:</strong> Comprueba siempre tensión con polímetro antes de intervenir. No abandones nunca la instalación con puentes puestos.
+      ⚠️ <strong>Seguridad:</strong> Verifica siempre tensión con polímetro antes de intervenir. Retira cualquier puente al finalizar la intervención.
     </div>
   </div>
 </div>
@@ -134,19 +129,19 @@ const DB = [
   {
     marca: "AGUT",
     modelo: "Maniobra AGUT",
-    notas: "Bornas directas según manual 'Todas las maniobras v2' (pág. 5).",
+    notas: "Fuente: Todas las maniobras v2 (pág. 5). Bornas directas.",
     serie: [
       { nombre: "Stop / Acuñamiento / Aflojacables", desc: "Serie de foso y cabina", borna: "Z - U6", puente: true },
-      { nombre: "Limitador", desc: "Contacto limitador de velocidad", borna: "FC", puente: true },
+      { nombre: "Limitador", desc: "Contacto limitador", borna: "FC", puente: true },
       { nombre: "Leva", desc: "Alimentación leva retráctil", borna: "19 - 20", puente: false },
-      { nombre: "Freno / Alimentación", desc: "Tensión de maniobra y freno", borna: "220 Vac", puente: false }
+      { nombre: "Freno / Alimentación", desc: "Tensión de freno", borna: "220 Vac", puente: false }
     ]
   },
   // === ASETYC (TODAS LAS MANIOBRAS v2) ===
   {
     marca: "ASETYC",
     modelo: "Maniobra ASETYC",
-    notas: "Bornas directas según manual 'Todas las maniobras v2' (pág. 6).",
+    notas: "Fuente: Todas las maniobras v2 (pág. 6). Bornas directas.",
     serie: [
       { nombre: "Stop / Acuñamiento / Cables", desc: "Serie de seguridades", borna: "21 - 23", puente: true },
       { nombre: "Limitador (FC)", desc: "Final de carrera / limitador", borna: "40 - 41", puente: true },
@@ -155,143 +150,239 @@ const DB = [
       { nombre: "Alimentación 220 Vac", desc: "Tensión de entrada", borna: "L - L", puente: false }
     ]
   },
-  // === ALJO (SERIES MULTIMARCA) ===
-  {
+  // === ALJO ===
+  ...["Control Level 1B", "Altius"].map(modelo => ({
     marca: "ALJO",
-    modelo: "Control Level 1B",
-    notas: "Presente en SERIES MULTIMARCA (pág. 2). Comprobar conector AI y serie de cerrojos.",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 2). Revisar Conector AI y serie de hueco.",
     serie: [
-      { nombre: "Limitador / Stop foso", desc: "Seguridades foso y polea tensora", borna: "Conector AI", puente: true },
-      { nombre: "Puertas exteriores (Presencia)", desc: "Contactos de hoja exterior", borna: "Serie P.EXT", puente: true },
-      { nombre: "Cerrojos exteriores", desc: "Enclavamiento puertas", borna: "Serie CERR", puente: true },
-      { nombre: "Bot. Revisión / Acuñamiento / Aflojacables", desc: "Serie de techo de cabina", borna: "Serie CAB", puente: false }
+      { nombre: "Stop foso / Limitador / Polea tensora", desc: "Inicio cadena de seguridad", borna: "Conector AI", puente: true },
+      { nombre: "Puertas exteriores (Presencia)", desc: "Contactos de hoja exterior", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento puertas", borna: "CERR", puente: true },
+      { nombre: "Bot. Revisión / Acuñamiento / Aflojacables", desc: "Serie techo de cabina", borna: "CAB / REV", puente: false }
     ]
-  },
-  {
-    marca: "ALJO",
-    modelo: "Altius",
-    notas: "Presente en SERIES MULTIMARCA (pág. 2). Verificar orden de seguridades en regleta.",
-    serie: [
-      { nombre: "Limitador / Stop foso / Polea", desc: "Inicio de cadena de seguridad", borna: "STOP / FOSO", puente: true },
-      { nombre: "Puertas exteriores", desc: "Contactos de presencia", borna: "P.EXT", puente: true },
-      { nombre: "Cerrojos exteriores", desc: "Contactos de cerrojo", borna: "CERR", puente: true },
-      { nombre: "Bot. Revisión / Acuñamiento", desc: "Seguridades cabina", borna: "REV / ACUÑ", puente: false }
-    ]
-  },
-  // === CARLOS SILVA (SERIES MULTIMARCA) ===
-  {
+  })),
+  // === CARLOS SILVA ===
+  ...["Hidra TPR50", "Hidra TPR60", "Hidra TPR70", "Sirius", "KDT Evo"].map(modelo => ({
     marca: "Carlos Silva",
-    modelo: "Hidra TPR50 / TPR60 / TPR70",
-    notas: "Modelos incluidos en SERIES MULTIMARCA (pág. 8). Comprobar LEDs de la placa de seguridades.",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 8). Comprobar LEDs de serie en placa.",
     serie: [
-      { nombre: "Stop foso / Limitador / Polea", desc: "Serie general de hueco", borna: "S1 - S2", puente: true },
-      { nombre: "Puertas exteriores (Presencia)", desc: "Serie de puertas", borna: "P.EXT", puente: true },
-      { nombre: "Cerrojos exteriores", desc: "Serie de cerrojos", borna: "CERR", puente: true },
+      { nombre: "Stop foso / Limitador / Polea", desc: "Serie de hueco", borna: "SEG HUECO", puente: true },
+      { nombre: "Puertas exteriores (Presencia)", desc: "Contactos de puertas", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true },
       { nombre: "Puerta cabina", desc: "Contacto de hoja cabina", borna: "P.CAB", puente: false }
     ]
-  },
-  {
-    marca: "Carlos Silva",
-    modelo: "Sirius / KDT Evo",
-    notas: "Modelos incluidos en SERIES MULTIMARCA (pág. 8).",
+  })),
+  // === CTA ===
+  ...["M8PC", "SR8P", "Premontada", "CR8PH", "MR08"].map(modelo => ({
+    marca: "CTA",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 15).",
     serie: [
-      { nombre: "Serie de seguridad hueco/foso", desc: "Stop foso, aflojamiento, final", borna: "SEG HUECO", puente: true },
+      { nombre: "Stop foso / Limitador", desc: "Seguridades de hueco", borna: "SEG HUECO", puente: true },
+      { nombre: "Puertas exteriores (Presencia)", desc: "Contactos de presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento puertas", borna: "CERR", puente: true },
+      { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "P.CAB", puente: false }
+    ]
+  })),
+  // === EDEL ===
+  ...["K2", "K3"].map(modelo => ({
+    marca: "EDEL",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 23).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Cadena de seguridad", borna: "STOP / LIM", puente: true },
       { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
       { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true },
       { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "P.CAB", puente: false }
     ]
-  },
-  // === ORONA ===
+  })),
+  // === ELECMEGON ===
+  ...["EM 1000", "EM 2000", "EM 3000", "EM 4000"].map(modelo => ({
+    marca: "ELECMEGON",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 27).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Cadena de seguridad", borna: "SEG HUECO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true },
+      { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "P.CAB", puente: false }
+    ]
+  })),
+  // === ENIER ===
   {
+    marca: "ENIER",
+    modelo: "MXL1",
+    notas: "Fuente: SERIES MULTIMARCA (pág. 35).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "SEG HUECO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  },
+  // === EXCELSIOR / TOKIBAT 2007 (CON LEDS REALES DEL PDF) ===
+  {
+    marca: "Excelsior",
+    modelo: "Tokibat 2007",
+    notas: "Fuente: SERIES MULTIMARCA (págs. 37 y 40). Comprobación directa por LEDs en placa.",
+    serie: [
+      { nombre: "Serie PTC cerrada", desc: "Termistor motor", borna: "LED DL24 PTC", puente: false },
+      { nombre: "Serie cuarto de máquinas", desc: "Paro cuarto máquinas", borna: "LED DL25 SM", puente: true },
+      { nombre: "Serie cuadro de maniobra", desc: "Paro cuadro", borna: "LED DL26 SCM", puente: true },
+      { nombre: "Serie seguridad hueco", desc: "Stop foso, limitador, final", borna: "LED DL27 SSH", puente: true },
+      { nombre: "Serie seguridad cabina", desc: "Acuñamiento, stop cabina", borna: "LED DL28 SSC", puente: true },
+      { nombre: "Serie puertas exteriores (Presencia)", desc: "Contactos de hoja ext.", borna: "LED DL29 PRES", puente: true },
+      { nombre: "Serie cerraduras hueco", desc: "Cerrojos exteriores", borna: "LED DL30 LOCKS", puente: true },
+      { nombre: "Serie cerraduras cabina", desc: "Enclavamiento puerta cabina", borna: "LED DL32 ENCL", puente: false }
+    ]
+  },
+  {
+    marca: "Excelsior",
+    modelo: "Excelsior",
+    notas: "Fuente: SERIES MULTIMARCA (pág. 37).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Seguridad hueco", borna: "SSH", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "PRES", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "LOCKS", puente: true }
+    ]
+  },
+  // === FAIN ===
+  ...["FAIN", "EKM66"].map(modelo => ({
+    marca: "FAIN",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 41).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "SEG HUECO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  })),
+  // === HATS / ASOCIADOS ===
+  ...["Universal", "Selectiva", "Zeus", "Variadores (Hz Fuji / Compact)"].map(modelo => ({
+    marca: "HATS",
+    modelo,
+    notas: "Fuentes: SERIES MULTIMARCA (pág. 47) y Todas las maniobras v2 (pág. 3).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "STOP / LIM", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  })),
+  // === INELCA ===
+  {
+    marca: "INELCA",
+    modelo: "Homelift",
+    notas: "Fuente: SERIES MULTIMARCA (pág. 49).",
+    serie: [
+      { nombre: "Stop foso / Seguridades", desc: "Cadena de seguridad", borna: "SEG", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  },
+  // === KONE ===
+  ...["MonoSpace", "EPB"].map(modelo => ({
+    marca: "KONE",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 51).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Cadena seguridad", borna: "112 / FOSO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  })),
+  // === MEYEL ===
+  ...["Universal", "Selectiva", "Selectiva Electrónica"].map(modelo => ({
+    marca: "MEYEL",
+    modelo,
+    notas: "Fuente: Todas las maniobras v2 (pág. 2): switches y errores.",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "SEG-1", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  })),
+  // === MP / MAC ===
+  ...["Mac 5000", "Microbasic", "Via Serie"].map(modelo => ({
+    marca: "MP / MAC",
+    modelo,
+    notas: "Fuentes: SERIES MULTIMARCA (pág. 54) y Todas las maniobras v2 (pág. 4).",
+    serie: [
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "S.FOSO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true }
+    ]
+  })),
+  // === ORONA ===
+  ...["Arca", "Arca Básico", "Arca II", "Arca III"].map(modelo => ({
     marca: "Orona",
-    modelo: "Arca II",
-    notas: "Comprobar estado en LEDs de placa CPU. Retirar puentes al terminar.",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 60). Verificar LEDs de CPU.",
     serie: [
       { nombre: "Stop foso / Paracaídas", desc: "Seguridad de hueco", borna: "FOSO", puente: true },
       { nombre: "Puertas exteriores (Presencia)", desc: "Serie presencia", borna: "PRES", puente: true },
       { nombre: "Cerrojos exteriores", desc: "Serie cerrojos", borna: "CERR", puente: true },
       { nombre: "Puerta cabina", desc: "Contacto puerta cabina", borna: "CAB", puente: false }
     ]
-  },
-  // === THYSSENKRUPP ===
-  {
-    marca: "ThyssenKrupp",
-    modelo: "CMC4 / CMC4+",
-    notas: "Comprobar tensión en serie (habitual 110V AC/DC) y consola/LEDs.",
-    serie: [
-      { nombre: "Stop foso / Tensor", desc: "Seguridades foso", borna: "FOSO", puente: true },
-      { nombre: "Presencia puertas ext.", desc: "Contactos de hoja", borna: "P.EXT", puente: true },
-      { nombre: "Cerrojos puertas ext.", desc: "Enclavamiento", borna: "CERR", puente: true },
-      { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "P.CAB", puente: false }
-    ]
-  },
+  })),
   // === OTIS ===
-  {
+  ...["LB II", "LCB II", "Gen II", "NE-300"].map(modelo => ({
     marca: "Otis",
-    modelo: "Gen2 / LCB II",
-    notas: "Comprobar LEDs DW (puertas exteriores) y DFC (cerrojos + cabina).",
+    modelo,
+    notas: "Fuentes: SERIES MULTIMARCA (pág. 66) y Todas las maniobras v2 (pág. 1). LEDs DW y DFC.",
     serie: [
       { nombre: "Stop foso / Emergencia (PES)", desc: "Seguridad foso", borna: "PES", puente: true },
       { nombre: "Puertas exteriores (DW)", desc: "Door open / presencia", borna: "DW", puente: true },
       { nombre: "Cerrojos y cabina (DFC)", desc: "Door fully closed", borna: "DFC", puente: true },
       { nombre: "Inspección / Stop cabina", desc: "Botón stop techo", borna: "INS / ES", puente: false }
     ]
-  },
-  {
-    marca: "Otis",
-    modelo: "NE-300",
-    notas: "Incluida en TODAS LAS MANIOBRAS v2 (pág. 1).",
+  })),
+  // === RECOBA ===
+  ...["KSA 18", "EKM 64", "EKM 66"].map(modelo => ({
+    marca: "RECOBA",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 70).",
     serie: [
-      { nombre: "Stop foso / Limitador", desc: "Serie general", borna: "PES / OS", puente: true },
-      { nombre: "Puertas exteriores", desc: "Presencia", borna: "DW", puente: true },
-      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "DFC", puente: true }
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "SEG HUECO", puente: true },
+      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true }
     ]
-  },
+  })),
   // === SCHINDLER ===
-  {
+  ...["Miconic LX", "Smart 001 Crips", "Smart 001", "Miconic BX - 6200", "Bionic 5 Rel.2 - 3300", "Bionic 5 Rel.4 - 3300"].map(modelo => ({
     marca: "Schindler",
-    modelo: "3300 (SC01)",
-    notas: "Revisar estado de la cadena en display SMLCD.",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 80).",
     serie: [
       { nombre: "Stop foso / Hueco", desc: "Cadena de hueco", borna: "JH", puente: true },
       { nombre: "Presencia puertas ext.", desc: "Contactos de hoja", borna: "KTS", puente: true },
       { nombre: "Cerrojos", desc: "Enclavamiento", borna: "KTV", puente: true },
       { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "KTC", puente: false }
     ]
-  },
-  // === MEYEL ===
-  {
-    marca: "MEYEL",
-    modelo: "Universal / Selectiva / Electrónica",
-    notas: "Incluida en TODAS LAS MANIOBRAS v2 (pág. 2): switches y códigos de error.",
+  })),
+  // === SISTEL ===
+  ...["TW1 Inapelsa", "TW1 Eléctrico Embarba", "TW1 Hidráulico Embarba", "Delta +"] .map(modelo => ({
+    marca: "SISTEL",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 87).",
     serie: [
-      { nombre: "Serie de foso / Limitador", desc: "Comprobar continuidad", borna: "SEG-1", puente: true },
+      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "SEG HUECO", puente: true },
       { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
-      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "CERR", puente: true }
+      { nombre: "Cerrojos exteriores", desc: "Enclavamiento", borna: "CERR", puente: true }
     ]
-  },
-  // === HATS ===
-  {
-    marca: "HATS",
-    modelo: "Universal / Selectiva / Zeus",
-    notas: "Incluida en TODAS LAS MANIOBRAS v2 (pág. 3): variadores Hz Fuji / Fuji Compact.",
+  })),
+  // === THYSSEN ===
+  ...["Serie CMC 3", "Serie CMC 4", "Serie CMC 4+", "Serie E", "Serie B", "Serie F"].map(modelo => ({
+    marca: "Thyssen",
+    modelo,
+    notas: "Fuente: SERIES MULTIMARCA (pág. 92).",
     serie: [
-      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "STOP/LIM", puente: true },
-      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
-      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "CERR", puente: true }
+      { nombre: "Stop foso / Tensor", desc: "Seguridades foso", borna: "FOSO", puente: true },
+      { nombre: "Presencia puertas ext.", desc: "Contactos de hoja", borna: "P.EXT", puente: true },
+      { nombre: "Cerrojos puertas ext.", desc: "Enclavamiento", borna: "CERR", puente: true },
+      { nombre: "Puerta cabina", desc: "Contacto cabina", borna: "P.CAB", puente: false }
     ]
-  },
-  // === MAC / MP ===
-  {
-    marca: "MAC / MP",
-    modelo: "Mac-5000 / Microbasic",
-    notas: "Incluida en TODAS LAS MANIOBRAS v2 (pág. 4): fusibles, temporizadores, switches y relés.",
-    serie: [
-      { nombre: "Stop foso / Limitador", desc: "Seguridades hueco", borna: "S.FOSO", puente: true },
-      { nombre: "Puertas exteriores", desc: "Presencia", borna: "P.EXT", puente: true },
-      { nombre: "Cerrojos", desc: "Enclavamiento", borna: "CERR", puente: true }
-    ]
-  }
+  }))
 ];
 
 let DATA = [...DB];
@@ -307,6 +398,7 @@ function cargarMarcas() {
   const marcas = [...new Set(DATA.map(x => x.marca))];
   const sel = document.getElementById('marca');
   sel.innerHTML = marcas.map(m => `<option value="${m}">${m}</option>`).join('');
+  document.getElementById('contador').textContent = `Mostrando ${marcas.length} marcas · ${DATA.length} modelos`;
   cargarModelos();
 }
 
@@ -345,7 +437,8 @@ function filtrar() {
     DATA = DB.filter(x => JSON.stringify(x).toLowerCase().includes(q));
   }
   if (DATA.length === 0) {
-    document.getElementById('chain').innerHTML = '<div style="text-align:center;color:var(--muted);padding:12px;">Sin resultados para "' + q + '"</div>';
+    document.getElementById('contador').textContent = `0 resultados para "${q}"`;
+    document.getElementById('chain').innerHTML = `<div style="text-align:center;color:var(--muted);padding:12px;">Sin resultados para "${q}"</div>`;
     return;
   }
   cargarMarcas();
